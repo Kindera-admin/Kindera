@@ -4,6 +4,7 @@ export * from './announcements';
 export * from './attendance';
 export * from './auth';
 export * from './companies';
+export * from './email-auth';
 export * from './events';
 export * from './events-history';
 export * from './impact-photos';

@@ -89,6 +89,9 @@ function LoginForm() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
+            <Link href="/forgot-password" className="text-sm text-primary font-medium hover:underline py-2">
+              Forgot password?
+            </Link>
           </div>
           <Input
             id="password"

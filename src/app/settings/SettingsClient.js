@@ -4,12 +4,13 @@ import { cldImage } from '@/lib/cloudinary';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { User, Loader2, Building2, ImagePlus, X, Lock, Mail } from 'lucide-react';
+import { User, Loader2, Building2, ImagePlus, X, Lock, Mail, MailCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { updateProfileName, updatePassword, updateEmail } from '@/app/actions';
+import { sendVerificationEmail } from '@/app/actions/email-auth';
 import { updateCompanyLogo } from '@/app/actions/companies';
 
 export default function SettingsClient({ user, companyLogo = '' }) {
@@ -37,7 +38,18 @@ export default function SettingsClient({ user, companyLogo = '' }) {
 
   // Email State
   const [email, setEmail] = useState(user.email || '');
+  const [savedEmail, setSavedEmail] = useState(user.email || '');
+  const [emailVerified, setEmailVerified] = useState(!!user.emailVerified);
   const [isUpdatingEmail, setIsUpdatingEmail] = useState(false);
+  const [isSendingVerify, setIsSendingVerify] = useState(false);
+
+  const sendVerification = async () => {
+    setIsSendingVerify(true);
+    const res = await sendVerificationEmail();
+    setIsSendingVerify(false);
+    if (res.success) toast.success(res.message);
+    else toast.error(res.message);
+  };
 
   const handleUpdateEmail = async (e) => {
     e.preventDefault();
@@ -47,8 +59,16 @@ export default function SettingsClient({ user, companyLogo = '' }) {
     setIsUpdatingEmail(false);
 
     if (res.success) {
+      const changed = res.email !== savedEmail;
       setEmail(res.email);
-      toast.success(res.email ? 'Email updated successfully!' : 'Email removed');
+      setSavedEmail(res.email);
+      setEmailVerified(!!res.verified);
+      if (!res.email) toast.success('Email removed');
+      else if (!changed) toast.success('Email saved');
+      else {
+        toast.success('Email updated');
+        if (!res.verified) await sendVerification();
+      }
       router.refresh();
     } else {
       toast.error(res.message || 'Failed to update email');
@@ -181,9 +201,24 @@ export default function SettingsClient({ user, companyLogo = '' }) {
             <CardTitle className="flex items-center gap-2 text-lg">
               <Mail className="w-5 h-5 text-brand-accent" /> Email
             </CardTitle>
-            <CardDescription>Used for event updates and notifications.</CardDescription>
+            <CardDescription>Used for event updates, notifications and resetting your password.</CardDescription>
           </CardHeader>
           <CardContent>
+            {savedEmail && (
+              <div className={`mb-4 flex flex-wrap items-center gap-3 rounded-lg p-3 text-sm ${emailVerified ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-900'}`}>
+                {emailVerified ? (
+                  <span className="inline-flex items-center gap-2"><MailCheck className="w-4 h-4" aria-hidden="true" /> Verified</span>
+                ) : (
+                  <>
+                    <span>Not verified yet — check your inbox for the link. Until then it can&apos;t be used to reset your password.</span>
+                    <Button type="button" variant="outline" onClick={sendVerification} disabled={isSendingVerify} className="h-11 bg-white">
+                      {isSendingVerify && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                      Send verification link
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
             <form onSubmit={handleUpdateEmail} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>

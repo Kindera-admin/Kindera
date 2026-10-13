@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "createdAt": "2026-10-13T13:17:08.864Z",
+        "reason": "Claude: HTML email templates (src/lib/mailer.js) must use web-safe fonts; email clients cannot load the site's web fonts"
+      }
+    ]
+  }
+}

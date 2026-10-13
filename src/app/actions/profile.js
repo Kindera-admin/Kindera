@@ -90,14 +90,17 @@ export async function updateEmail(newEmail) {
     const email = normalizeEmail(newEmail);
     await connectDB();
     if (!email) {
-      await User.updateOne({ _id: user._id }, { $unset: { email: 1 } });
-      return { success: true, email: '' };
+      await User.updateOne({ _id: user._id }, { $unset: { email: 1, emailVerifiedAt: 1 } });
+      return { success: true, email: '', verified: false };
     }
     if (!isValidEmail(email)) return EMAIL_INVALID;
+    // Saving the same address keeps its verification.
+    if (email === user.email) return { success: true, email, verified: !!user.emailVerifiedAt };
     if (await emailTakenByOther(email, user._id)) return EMAIL_TAKEN;
 
-    await User.updateOne({ _id: user._id }, { $set: { email } }, { runValidators: true });
-    return { success: true, email };
+    // A new address must be verified again before it can be used for password resets.
+    await User.updateOne({ _id: user._id }, { $set: { email }, $unset: { emailVerifiedAt: 1 } }, { runValidators: true });
+    return { success: true, email, verified: false };
   } catch (error) {
     // The unique index catches what the check above missed in a race.
     if (error?.code === 11000) return EMAIL_TAKEN;

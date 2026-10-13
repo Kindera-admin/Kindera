@@ -169,6 +169,12 @@ We have implemented and successfully deployed 4 significant features to make Kin
 * **Generate login**: Each card has a **Generate login** button. A dialog then shows the username and a random password with copy buttons; the password is shown once. Afterwards the card shows "Login: <username>". An NGO with a login linked to a company card can create events for that card's companies only; the event is visible only to that company.
 * **My NGOs page**: SPOCs and employees (`org_spoc`, `org_member`) get a **My NGOs** link in the navbar, opening [/dashboard/my-ngos](/dashboard/my-ngos): read-only cards for the company's NGOs, each with an "N upcoming events" badge. When the company has none: "Your company has no NGOs yet. Kindera adds them for you — contact your Kindera team."
 
+## ✉️ 17. Email verification and password reset
+* **Verify email**: In **Settings → Email**, saving a new address sends a "Verify your email" link; the card shows **Verified** or **Not verified** with a **Send verification link** button. Changing the email clears verification.
+* **Forgot password**: The login page has a **Forgot password?** link ([/forgot-password](/forgot-password)). Entering a username or email sends a reset link to the account's **verified** email; the link opens [/reset-password](/reset-password), works once and expires in 30 minutes. The page always shows the same message, so it does not reveal which accounts exist.
+* **Limits**: 3 emails of each kind per account per hour; pending and rejected accounts can't reset by email.
+* **Setup**: Needs a Resend account, DNS records on kindera.co (GoDaddy) and three env vars. See [docs/EMAIL_SETUP.md](EMAIL_SETUP.md). Without them nothing is sent; in local development the links are printed in the terminal.
+
 ---
 
 ## 🚀 Verification

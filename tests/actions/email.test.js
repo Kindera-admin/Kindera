@@ -82,7 +82,7 @@ describe('updateEmail (R8)', () => {
   it('sets the email, trimmed and lowercased', async () => {
     const u = await makeUser('org_member', { companyId: (await makeCompany('Acme'))._id });
     await actAs(u);
-    expect(await updateEmail('  New.Person@Example.COM ')).toEqual({ success: true, email: 'new.person@example.com' });
+    expect(await updateEmail('  New.Person@Example.COM ')).toEqual({ success: true, email: 'new.person@example.com', verified: false });
     expect((await raw(u._id)).email).toBe('new.person@example.com');
   });
   it('rejects an invalid address and changes nothing', async () => {
@@ -114,12 +114,12 @@ describe('updateEmail (R8)', () => {
   it('lets a user re-save their own email', async () => {
     const u = await makeUser('volunteer', { email: 'mine@example.com' });
     await actAs(u);
-    expect(await updateEmail('MINE@example.com')).toEqual({ success: true, email: 'mine@example.com' });
+    expect(await updateEmail('MINE@example.com')).toEqual({ success: true, email: 'mine@example.com', verified: false });
   });
   it('removes the email when given an empty value', async () => {
     const u = await makeUser('volunteer', { email: 'gone@example.com' });
     await actAs(u);
-    expect(await updateEmail('   ')).toEqual({ success: true, email: '' });
+    expect(await updateEmail('   ')).toEqual({ success: true, email: '', verified: false });
     expect(await raw(u._id)).not.toHaveProperty('email');
   });
   it('refuses a signed-out caller', async () => {

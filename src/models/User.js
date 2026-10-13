@@ -72,6 +72,9 @@ const userSchema = new mongoose.Schema({
       message: 'Invalid email address',
     },
   },
+  // Set when the user clicks the verification link; cleared when the email changes.
+  // Only a verified email can receive password-reset links.
+  emailVerifiedAt: { type: Date, default: null },
   age: { type: Number, default: null },
   photoUrl: { type: String, default: '' },
   eventRegistrations: [{
