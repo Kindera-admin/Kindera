@@ -289,7 +289,7 @@ export default function CreateEventForm({ companyChoices = [] }) {
               />
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col sm:flex-row justify-between gap-3">
+          <CardFooter className="mt-6 flex flex-col sm:flex-row justify-between gap-3">
             <Button 
               type="button" 
               variant="outline" 

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import SubmitForm from './SubmitForm';
 
+import { FORM_WIDTH } from '@/components/PageHeader';
 export default async function SubmitReportPage() {
   const user = await getCurrentUser();
 
@@ -13,7 +14,7 @@ export default async function SubmitReportPage() {
   const plainUser = JSON.parse(JSON.stringify(user));
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className={FORM_WIDTH}>
       <SubmitForm user={plainUser} />
     </div>
   );

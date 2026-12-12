@@ -5,6 +5,7 @@ import Report from '@/models/Report';
 import { isValidObjectId } from 'mongoose';
 import EditForm from './EditForm';
 
+import { FORM_WIDTH } from '@/components/PageHeader';
 export default async function ViewReportPage({ params }) {
   const { id } = await params;
   
@@ -44,7 +45,7 @@ export default async function ViewReportPage({ params }) {
   };
   
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className={FORM_WIDTH}>
       <EditForm report={serializedReport} user={user} />
     </div>
   );

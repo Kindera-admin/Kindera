@@ -6,6 +6,7 @@ import connectDB from '@/lib/db';
 import User from '@/models/User';
 import { getCompanyName, isCorporate } from '@/lib/company';
 
+import { PAGE_WIDTH } from '@/components/PageHeader';
 export const metadata = {
   title: 'Register for Event | Kindera',
   description: 'Register as a volunteer for this Kindera event',
@@ -37,7 +38,7 @@ export default async function EventRegisterPage({ params }) {
   const companyName = user?.companyId ? await getCompanyName(user.companyId) : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-8">
+    <div className={PAGE_WIDTH}>
       <EventRegisterClient 
         event={result.event} 
         currentUser={user} 

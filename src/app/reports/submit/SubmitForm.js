@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { submitReport } from '@/app/actions';
 
+import PageHeader from '@/components/PageHeader';
 export default function SubmitForm({ user }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,13 +62,9 @@ export default function SubmitForm({ user }) {
   };
 
   return (
+    <>
+    <PageHeader title="Submit Monthly Report" description="Report your NGO's impact metrics for the month" />
     <Card className="w-full">
-      <CardHeader>
-        <CardTitle as="h1">Submit Monthly Report</CardTitle>
-        <CardDescription>
-          Report your NGO&apos;s impact metrics for the month
-        </CardDescription>
-      </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)}>
         <CardContent className="space-y-5">
           <div className="space-y-2">
@@ -151,7 +148,7 @@ export default function SubmitForm({ user }) {
             )}
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col sm:flex-row justify-between gap-3">
+        <CardFooter className="mt-6 flex flex-col sm:flex-row justify-between gap-3">
           <Button type="button" variant="outline" onClick={() => router.back()} className="w-full sm:w-auto">
             Cancel
           </Button>
@@ -161,5 +158,6 @@ export default function SubmitForm({ user }) {
         </CardFooter>
       </form>
     </Card>
+    </>
   );
 }

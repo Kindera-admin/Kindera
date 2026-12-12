@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { registerUser, adminUploadNGODocument } from '@/app/actions';
 import { Upload, FileText, X, CheckCircle2, Loader2 } from 'lucide-react';
 
+import PageHeader from '@/components/PageHeader';
 const CERT_TYPES = [
   { key: '12A',          label: '12A Certificate',          desc: 'Tax exemption certificate' },
   { key: '80G',          label: '80G Certificate',          desc: 'Donor tax benefit certificate' },
@@ -135,16 +136,17 @@ export default function RegisterForm({ userRole, companies = [] }) {
   const showOrganizationField = selectedRole === 'org_spoc' || selectedRole === 'org_member';
 
   return (
+    <>
+    <PageHeader
+      title="Register New User"
+      description={<>
+        Create a new user account manually, or{' '}
+        <a href="/dashboard/team/generate" className="text-brand font-semibold hover:underline underline-offset-4">
+          bulk generate corporate logins
+        </a>.
+      </>}
+    />
     <Card className="w-full">
-      <CardHeader>
-        <CardTitle as="h1">Register New User</CardTitle>
-        <CardDescription>
-          Create a new user account manually, or{' '}
-          <a href="/dashboard/team/generate" className="text-brand font-semibold hover:underline">
-            bulk generate corporate logins
-          </a>.
-        </CardDescription>
-      </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)}>
         <CardContent className="space-y-5">
           <div className="space-y-2">
@@ -264,7 +266,7 @@ export default function RegisterForm({ userRole, companies = [] }) {
           )}
         </CardContent>
 
-        <CardFooter className="flex flex-col sm:flex-row justify-between gap-3">
+        <CardFooter className="mt-6 flex flex-col sm:flex-row justify-between gap-3">
           <Button type="button" variant="outline" onClick={() => router.back()} className="w-full sm:w-auto">
             Cancel
           </Button>
@@ -276,5 +278,6 @@ export default function RegisterForm({ userRole, companies = [] }) {
         </CardFooter>
       </form>
     </Card>
+    </>
   );
 }
