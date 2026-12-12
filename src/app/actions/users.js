@@ -9,6 +9,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/session';
 
+import Attendance from '@/models/Attendance';
 export async function getAllUsers() {
   try {
     const session = await getSession();
@@ -32,6 +33,19 @@ export async function getAllUsers() {
       })
       .select('-password').lean();
 
+    // Events each person actually attended, and the SPOC who created each login.
+    const ids = users.map((u) => u._id);
+    const [attendedCounts, creators] = await Promise.all([
+      Attendance.aggregate([
+        { $match: { userId: { $in: ids }, attended: true } },
+        { $group: { _id: '$userId', n: { $sum: 1 } } },
+      ]),
+      User.find({ _id: { $in: users.map((u) => u.spocId).filter(Boolean) } }).select('name').lean(),
+    ]);
+    const attended = new Map(attendedCounts.map((a) => [String(a._id), a.n]));
+    const creatorName = new Map(creators.map((c) => [String(c._id), c.name]));
+    const iso = (d) => (d ? new Date(d).toISOString() : null);
+
     const companies = await getCompaniesByIds([
       ...users.map((u) => u.companyId),
       ...users.flatMap((u) => (u.eventRegistrations || []).flatMap((r) => [r.eventId?.companyId, r.eventId?.createdBy?.companyId])),
@@ -53,21 +67,35 @@ export async function getAllUsers() {
         status: user.status || 'pending',
         mobile: user.mobile || '',
         email: user.email || '',
-        age: user.age || null,
+        emailVerified: Boolean(user.email && user.emailVerifiedAt),
+        contactPersonName: user.contactPersonName || '',
+        contactPersonPhone: user.contactPersonPhone || '',
+        photoUrl: user.photoUrl || '',
+        registrationReason: user.registrationReason || '',
+        totalVolunteerHours: user.totalVolunteerHours || 0,
+        eventsAttended: attended.get(String(user._id)) || 0,
+        createdByName: user.spocId ? creatorName.get(String(user.spocId)) ?? null : null,
+        requiresNameUpdate: Boolean(user.requiresNameUpdate),
+        documents: (user.documents || []).map((d) => ({
+          docType: d.docType, label: d.label, url: d.url, status: d.status,
+          adminNote: d.adminNote || '', uploadedAt: iso(d.uploadedAt),
+        })),
         has12A: user.has12A || false,
         reg12A: user.reg12A || '',
         has80G: user.has80G || false,
         reg80G: user.reg80G || '',
         hasFCRA: user.hasFCRA || false,
         regFCRA: user.regFCRA || '',
-        createdAt: user.createdAt ? user.createdAt.toISOString() : null,
+        createdAt: iso(user.createdAt),
+        updatedAt: iso(user.updatedAt),
         eventRegistrations: (user.eventRegistrations || []).map(reg => ({
           eventId: reg.eventId?._id?.toString(),
           title: reg.eventId?.title,
           organizerName: companyName(reg.eventId?.companyId) || companyName(reg.eventId?.createdBy?.companyId) || reg.eventId?.createdBy?.name || 'Unknown',
           status: reg.status,
           comment: reg.comment,
-          appliedAt: reg.appliedAt ? reg.appliedAt.toISOString() : null
+          volunteersCount: reg.volunteersCount || 1,
+          appliedAt: iso(reg.appliedAt)
         }))
       }))
     };

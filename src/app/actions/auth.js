@@ -179,7 +179,7 @@ export async function signup(formData) {
     const mobile = formData.get('mobile') || '';
     const role = formData.get('role') || 'volunteer';
     const ngoId = formData.get('ngoId') || '';
-    const registrationReason = formData.get('registrationReason') || '';
+    const registrationReason = String(formData.get('registrationReason') || '').trim().slice(0, 1000);
     
     // Existing certificate fields
     const has12A = formData.get('has12A') === 'true';

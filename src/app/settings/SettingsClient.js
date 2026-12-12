@@ -14,6 +14,7 @@ import { sendVerificationEmail } from '@/app/actions/email-auth';
 import { updateCompanyLogo } from '@/app/actions/companies';
 
 import PageHeader, { FORM_WIDTH } from '@/components/PageHeader';
+import ContactDetailsCard from './ContactDetailsCard';
 export default function SettingsClient({ user, companyLogo = '' }) {
   const router = useRouter();
   
@@ -237,6 +238,8 @@ export default function SettingsClient({ user, companyLogo = '' }) {
             </form>
           </CardContent>
         </Card>
+
+        <ContactDetailsCard user={user} />
 
         {/* Password Settings */}
         <Card className="shadow-sm mt-6">

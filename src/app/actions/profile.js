@@ -108,3 +108,50 @@ export async function updateEmail(newEmail) {
     return { success: false, message: 'Could not update your email. Please try again.' };
   }
 }
+
+// Phone numbers: digits with optional +, spaces, dashes and brackets; 7 to 15 digits.
+const PHONE_CHARS = /^[+0-9\s()-]*$/;
+function cleanPhone(value) {
+  const v = String(value ?? '').trim();
+  if (!v) return { value: '' };
+  const digits = v.replace(/\D/g, '').length;
+  if (!PHONE_CHARS.test(v) || digits < 7 || digits > 15 || v.length > 20) return { error: true };
+  return { value: v };
+}
+const cleanText = (value) => String(value ?? '').trim();
+
+// The caller's own contact details from Settings. Everyone has a mobile; NGOs and
+// company SPOCs also name the contact person who represents them; volunteers their employer.
+export async function updateContactDetails(details = {}) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { success: false, message: 'Not authenticated' };
+
+    const mobile = cleanPhone(details.mobile);
+    if (mobile.error) return { success: false, message: 'Enter a valid mobile number (7 to 15 digits)' };
+    const update = { mobile: mobile.value };
+
+    if (user.role === 'ngo' || user.role === 'org_spoc') {
+      const name = cleanText(details.contactPersonName);
+      if (name.length > 100) return { success: false, message: 'Contact person name must be 100 characters or fewer' };
+      const phone = cleanPhone(details.contactPersonPhone);
+      if (phone.error) return { success: false, message: "Enter a valid phone number for the contact person (7 to 15 digits)" };
+      update.contactPersonName = name;
+      update.contactPersonPhone = phone.value;
+    }
+    if (user.role === 'volunteer') {
+      const employer = cleanText(details.employerName);
+      if (employer.length > 100) return { success: false, message: 'Employer must be 100 characters or fewer' };
+      update.employerName = employer;
+    }
+
+    await connectDB();
+    await User.updateOne({ _id: user._id }, { $set: update }, { runValidators: true });
+    revalidatePath('/settings');
+    revalidatePath('/admin/users');
+    return { success: true, ...update };
+  } catch (error) {
+    console.error('Error updating contact details:', error);
+    return { success: false, message: 'Could not save your contact details. Please try again.' };
+  }
+}

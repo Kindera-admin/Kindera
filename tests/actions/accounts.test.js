@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import User from '@/models/User';
 import { actAs } from '../helpers/auth.js';
-import { makeWorld, makeCompany } from '../helpers/factories.js';
+import { makeWorld, makeCompany, makeEvent } from '../helpers/factories.js';
+import Attendance from '@/models/Attendance';
 import { login, registerUser, signup, getAllUsers } from '@/app/actions';
 
 const form = (fields) => {
@@ -73,6 +74,11 @@ describe('signup (public)', () => {
     await signup(form({ ...base, username: 'with-id', role: 'ngo', ngoName: 'With Id', ngoId: '  DARPAN-42 ' }));
     expect((await User.findOne({ username: 'with-id' })).ngoId).toBe('DARPAN-42');
   });
+  // The form asks every applicant why they are registering, for the admin.
+  it('keeps the reason an applicant gives for registering', async () => {
+    await signup(form({ ...base, username: 'why', role: 'volunteer', registrationReason: '  I teach on weekends ' }));
+    expect((await User.findOne({ username: 'why' })).registrationReason).toBe('I teach on weekends');
+  });
   it('requires an NGO name for NGOs', async () => {
     const res = await signup(form({ ...base, username: 'nameless', role: 'ngo', ngoId: 'N-2' }));
     expect(res).toEqual({ success: false, message: 'NGO name is required' });
@@ -95,5 +101,42 @@ describe('getAllUsers', () => {
     expect(byName[w.spocA.username].companyName).toBe('Acme');
     expect(byName[w.ngo.username].ngoName).toBe('Green Earth');
     expect(users.every((u) => !('organizationName' in u))).toBe(true);
+  });
+
+  // Admins see every slot we store about a person (never the password hash).
+  it('returns every stored detail an admin needs, without the password', async () => {
+    const w = await makeWorld();
+    const verifiedAt = new Date('2026-03-01T00:00:00Z');
+    await User.updateOne({ _id: w.memberA._id }, { $set: {
+      email: 'member@acme.test', emailVerifiedAt: verifiedAt, photoUrl: 'https://x/p.png',
+      registrationReason: 'Team volunteering', totalVolunteerHours: 5, spocId: w.spocA._id, requiresNameUpdate: true,
+    } });
+    await User.updateOne({ _id: w.ngo._id }, { $set: { documents: [{ docType: '12A', label: '12A certificate', url: 'https://x/12a.pdf', status: 'verified' }] } });
+    const event = await makeEvent(w.admin);
+    await Attendance.create({ eventId: event._id, userId: w.memberA._id, companyId: w.companyA._id, attended: true, hoursContributed: 5 });
+    await Attendance.create({ eventId: (await makeEvent(w.admin))._id, userId: w.memberA._id, companyId: w.companyA._id, attended: false, hoursContributed: 0 });
+
+    await actAs(w.admin);
+    const { users } = await getAllUsers();
+    const byName = Object.fromEntries(users.map((u) => [u.username, u]));
+    expect(users.every((u) => !('password' in u))).toBe(true);
+
+    expect(byName[w.memberA.username]).toMatchObject({
+      email: 'member@acme.test', emailVerified: true, photoUrl: 'https://x/p.png',
+      registrationReason: 'Team volunteering', totalVolunteerHours: 5, eventsAttended: 1,
+      createdByName: w.spocA.name, requiresNameUpdate: true,
+    });
+    expect(byName[w.memberA.username].updatedAt).toEqual(expect.any(String));
+    expect(byName[w.volunteer.username]).toMatchObject({ email: '', emailVerified: false, eventsAttended: 0, createdByName: null });
+    expect(byName[w.employee.username].role).toBe('employee');
+    expect(byName[w.ngo.username].documents).toEqual([
+      expect.objectContaining({ docType: '12A', label: '12A certificate', url: 'https://x/12a.pdf', status: 'verified' }),
+    ]);
+  });
+
+  it('refuses the user list to employees', async () => {
+    const w = await makeWorld();
+    await actAs(w.employee);
+    expect((await getAllUsers()).success).toBe(false);
   });
 });

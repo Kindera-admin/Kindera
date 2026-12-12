@@ -195,6 +195,15 @@ We have implemented and successfully deployed 4 significant features to make Kin
 
 ---
 
+## 👤 20. Full user profiles for admins
+* **Everything stored, in one place**: On [/admin/users](/admin/users), clicking a person opens their full profile. It covers contact (email with Verified / Not verified, mobile, and for NGOs and company SPOCs the contact person and their phone; emails and phone numbers are clickable), account (name, username, role, joined, last updated, and for company members the SPOC who created the login), organisation (company, NGO name and NGO ID, or employer), activity (volunteer hours, events attended, registrations), why they registered, event registrations with dates, and for NGOs their uploaded documents and 12A/80G/FCRA. Empty slots read "Not added".
+* **Table**: An Email column shows each address or "Not added". A role filter covers every role, including Kindera employees, with counts. Search matches name, username, email, mobile, NGO ID and organisation.
+* **Export CSV**: Exports every stored field except the password for the people in the current view.
+* **Contact details in Settings**: Everyone can set their mobile number on [/settings](/settings). NGOs and company SPOCs also name the contact person who represents them, with that person's phone, and volunteers can set their employer. Phone numbers must have 7 to 15 digits.
+* **Sign-up reason is saved**: The answer to "Why are you registering?" on public sign-up used to be discarded. It is now stored and shown to admins. Accounts created before this change have no saved reason.
+
+---
+
 ## 🚀 Verification
 - [x] Ran `npm run build` locally — **successfully compiled** with no errors.
 - [x] Committed changes locally to main branch.

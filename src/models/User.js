@@ -46,6 +46,9 @@ const userSchema = new mongoose.Schema({
   },
   // Optional free-text employer for individual volunteers (display only).
   employerName: { type: String, default: '', trim: true },
+  // NGOs and company SPOCs: the person who represents the organisation, set in Settings.
+  contactPersonName: { type: String, default: '', trim: true, maxlength: 100 },
+  contactPersonPhone: { type: String, default: '', trim: true, maxlength: 20 },
   name: {
     type: String,
     required: true
@@ -76,6 +79,8 @@ const userSchema = new mongoose.Schema({
   // Only a verified email can receive password-reset links.
   emailVerifiedAt: { type: Date, default: null },
   age: { type: Number, default: null },
+  // The applicant's answer to "Why are you registering?" on public sign-up, for admins.
+  registrationReason: { type: String, default: '', trim: true, maxlength: 1000 },
   photoUrl: { type: String, default: '' },
   eventRegistrations: [{
     eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'Event' },
