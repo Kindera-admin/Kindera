@@ -6,7 +6,8 @@ import MyImpactClient from './MyImpactClient';
 export default async function MyImpactPage() {
   const user = await getCurrentUser();
   if (!user) await redirectToLogin();
-  if (user.role !== 'org_member') redirect('/dashboard');
+  // getMyImpact serves both; anyone else has no impact page of their own.
+  if (user.role !== 'org_member' && user.role !== 'volunteer') redirect('/dashboard');
 
   const { events = [], stats = {} } = await getMyImpact();
 

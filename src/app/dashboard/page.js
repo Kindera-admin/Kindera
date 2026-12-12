@@ -22,11 +22,13 @@ export default async function DashboardPage({ searchParams }) {
     return <NameUpdateClient currentName={user.name} />;
   }
 
-  if (user.role === 'admin') {
+  // Kindera staff work from the admin area; the dashboard has nothing for them.
+  if (user.role === 'admin' || user.role === 'employee') {
     redirect('/admin');
   }
 
-  if (user.role === 'org_member') {
+  // Members and volunteers: their home is their own impact page.
+  if (user.role === 'org_member' || user.role === 'volunteer') {
     redirect('/dashboard/my-impact');
   }
 
@@ -157,6 +159,7 @@ export default async function DashboardPage({ searchParams }) {
       )}
 
       {/* Action Cards */}
+      {actionCards.length > 0 && (
       <div className="mb-4">
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-widest mb-4">
           Quick Actions
@@ -189,6 +192,7 @@ export default async function DashboardPage({ searchParams }) {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 }

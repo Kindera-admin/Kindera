@@ -55,7 +55,7 @@ function LoginForm() {
         });
 
         const from = searchParams.get('from');
-        const defaultDest = result.user.role === 'admin' ? '/admin' : '/dashboard';
+        const defaultDest = ['admin', 'employee'].includes(result.user.role) ? '/admin' : '/dashboard';
         router.push(from || defaultDest);
       } else {
         toast.error('Login failed', {
