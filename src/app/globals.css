@@ -14,6 +14,7 @@
   --color-navy-strong: var(--navy-strong);
   --color-certificate-lime: var(--certificate-lime);
   --color-data-blue: var(--data-blue);
+  --color-data-indigo: var(--data-indigo);
   --color-ink: var(--ink);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
@@ -69,6 +70,7 @@
   --navy-strong: #1a2d59;  /* Navy hover */
   --certificate-lime: #76A854; /* Certificate accent rules and seal */
   --data-blue: #3d5a99;    /* Data Blue: categorical KPI colour */
+  --data-indigo: #6366f1;  /* Data Indigo: categorical KPI icons and tiles; use indigo-700 for text */
   --ink: #111827;          /* Ink: headings and primary text */
   --ink-secondary: #4b5563; /* Ink Secondary: body copy, supporting text */
   --ink-muted: #6b7280;    /* Ink Muted: metadata, captions, placeholders */

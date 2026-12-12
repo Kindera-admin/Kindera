@@ -90,3 +90,37 @@ export function SkeletonForm({ fields = 6, title = '' }) {
     </div>
   );
 }
+
+// Matches PageHeader: title, description and an optional action on the right.
+export function SkeletonPageHeader({ hasAction = false }) {
+  return (
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" aria-hidden="true">
+      <div className="space-y-2">
+        <div className="h-8 w-56 animate-pulse rounded bg-gray-200" />
+        <div className="h-4 w-80 max-w-full animate-pulse rounded bg-gray-100" />
+      </div>
+      {hasAction && <div className="h-9 w-32 animate-pulse rounded-md bg-gray-200" />}
+    </div>
+  );
+}
+
+const SKELETON_WIDTHS = { page: 'max-w-6xl', form: 'max-w-2xl', auth: 'max-w-md' };
+
+// A whole-page placeholder shaped like the page that is loading.
+// variant: 'cards' (stack of cards), 'table', 'form', or 'auth' (centred sign-in card).
+export function PageSkeleton({ variant = 'cards', hasAction = false, count = 3 }) {
+  const width = variant === 'form' ? 'form' : variant === 'auth' ? 'auth' : 'page';
+  return (
+    <div className={`mx-auto w-full ${SKELETON_WIDTHS[width]} ${variant === 'auth' ? 'pt-8' : ''}`} role="status" aria-label="Loading">
+      {variant !== 'auth' && <SkeletonPageHeader hasAction={hasAction} />}
+      {variant === 'cards' && (
+        <div className="space-y-6">
+          {Array.from({ length: count }).map((_, i) => <SkeletonCard key={i} lines={2} hasButton={i === 0} />)}
+        </div>
+      )}
+      {variant === 'table' && <SkeletonTable rows={8} cols={5} />}
+      {variant === 'form' && <SkeletonForm fields={count} />}
+      {variant === 'auth' && <SkeletonForm fields={2} title="auth" />}
+    </div>
+  );
+}
