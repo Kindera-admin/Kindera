@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import HomeButtons from '@/components/HomeButtons';
+import EventHost from '@/components/EventHost';
 import { getEvents } from '@/app/actions';
 
 export default async function UserHome() {
@@ -36,6 +37,7 @@ export default async function UserHome() {
               <Card key={event._id}>
                 <CardHeader>
                   <CardTitle className="text-lg">{event.title}</CardTitle>
+                  <EventHost host={event.host} />
                   <CardDescription>
                     {new Date(event.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', 
                       weekday: 'short',

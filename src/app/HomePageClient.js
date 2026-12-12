@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, useInView } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
 import HomePageHeader from '@/components/HomePageHeader';
+import EventHost from '@/components/EventHost';
 
 // Animation Variants
 const fadeUp = {
@@ -437,6 +438,7 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
                         {new Date(ev.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'long', day: 'numeric', year: 'numeric' })}
                       </p>
                       <h3 className="text-2xl font-bold text-gray-900 mb-3 line-clamp-2">{ev.title}</h3>
+                      <EventHost host={ev.host} className="mb-3" />
                       <p className="text-gray-500 mb-8 line-clamp-3 leading-relaxed">{ev.description}</p>
                       <Link href={`/events/${ev._id}/register`} className="inline-flex items-center text-brand font-semibold hover:text-emerald-600 transition-colors">
                         Register 

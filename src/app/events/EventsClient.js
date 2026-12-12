@@ -8,6 +8,7 @@ import { Calendar, MapPin, Users, ExternalLink, Trash2, Share2, CheckCircle2, Cl
 import { deleteEvent } from '@/app/actions';
 import { toast } from 'sonner';
 import ConfirmModal from '@/components/ConfirmModal';
+import EventHost from '@/components/EventHost';
 
 export default function EventsClient({ events: initialEvents, userRole, currentUserId, approvedEventIds = [], pendingEventIds = [] }) {
   const [events, setEvents] = useState(initialEvents);
@@ -90,6 +91,7 @@ export default function EventsClient({ events: initialEvents, userRole, currentU
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
                     <CardTitle className="text-xl mb-2">{event.title}</CardTitle>
+                    <EventHost host={event.host} className="mb-2" />
                     {getLifecycleBadge(event.lifecycle)}
                   </div>
                 </div>

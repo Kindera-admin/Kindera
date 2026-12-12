@@ -177,6 +177,14 @@ We have implemented and successfully deployed 4 significant features to make Kin
 
 ---
 
+## 🤝 18. Event host on NGO events
+* Events an NGO creates show **"Hosted by {NGO name}"** under the title wherever upcoming events are listed: the homepage, `/home`, `/events` and the dashboard. Events created by admins, employees or companies show no host line.
+* The name is the NGO's organisation name (`User.ngoName`), falling back to the account name. If the NGO account is deleted, the line disappears.
+* `getHomeEvents`, `getEvents` and `getEventById` return it as `host`, worked out once on the server by `ngoHostName()` in `src/lib/eventHost.js`. Pages render it with the shared `EventHost` component.
+
+---
+
 ## 🚀 Verification
 - [x] Ran `npm run build` locally — **successfully compiled** with no errors.
 - [x] Committed changes locally to main branch.
+

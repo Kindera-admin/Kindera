@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import HomeButtons from '@/components/HomeButtons';
+import EventHost from '@/components/EventHost';
 import { getEvents, getOrgStats } from '@/app/actions';
 import { CalendarDays, MapPin, FileText, Users, Building2, ArrowRight, MessageSquare } from 'lucide-react';
 import CorporateDashboardClient from './CorporateDashboardClient';
@@ -129,6 +130,7 @@ export default async function DashboardPage({ searchParams }) {
                 <div className="w-1 rounded-full bg-brand-accent flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-900 truncate">{event.title}</h3>
+                  <EventHost host={event.host} className="mt-0.5 text-xs" />
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
                     <p className="text-xs text-gray-500 flex items-center gap-1">
                       <CalendarDays className="w-3 h-3" />

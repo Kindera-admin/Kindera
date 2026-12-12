@@ -9,6 +9,7 @@ import { ngoEventCompanies } from '@/lib/ngo';
 import { getCurrentUser } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/session';
+import { ngoHostName } from '@/lib/eventHost';
 
 export async function createEvent(formData) {
   try {
@@ -121,6 +122,7 @@ export async function getHomeEvents() {
     Object.assign(filter, eventVisibilityFilter(currentUser));
 
     const events = await Event.find(filter)
+      .populate('createdBy', 'name ngoName')
       .sort({ date: 1 })
       .limit(6);
 
@@ -144,6 +146,7 @@ export async function getHomeEvents() {
         durationHours: event.durationHours || 2,
         imageUrl: event.imageUrl,
         status: event.status,
+        host: ngoHostName(event),
         lifecycle,
       };
     }).filter(e => e.lifecycle !== 'ended');
@@ -179,7 +182,7 @@ export async function getEvents(optionsOrStatus = {}) {
     Object.assign(filter, eventVisibilityFilter(currentUser));
 
     const events = await Event.find(filter)
-      .populate('createdBy', 'name role')
+      .populate('createdBy', 'name role ngoName')
       .sort({ date: 1 })
       .lean();
     
@@ -207,6 +210,7 @@ export async function getEvents(optionsOrStatus = {}) {
         // Any SPOC or employee of the hosting company, not only the creator.
         isOwnCompanyEvent: isCorporate(currentUser) && !!event.companyId && sameCompany(event.companyId, currentUser.companyId),
         lifecycle,
+        host: ngoHostName(event),
         createdBy: event.createdBy ? {
           _id: event.createdBy._id.toString(),
           name: event.createdBy.name,
@@ -235,7 +239,7 @@ export async function getEventById(id) {
     if (!isValidObjectId(id)) return { success: false, message: 'Event not found' };
     await connectDB();
     
-    const event = await Event.findById(id).populate('createdBy', 'name role').lean();
+    const event = await Event.findById(id).populate('createdBy', 'name role ngoName').lean();
     
     if (!event) {
       return { success: false, message: 'Event not found' };
@@ -273,6 +277,7 @@ export async function getEventById(id) {
         companyId: event.companyId ? String(event.companyId) : null,
         companyName: await getCompanyName(event.companyId),
         lifecycle,
+        host: ngoHostName(event),
         createdBy: event.createdBy ? {
           _id: event.createdBy._id.toString(),
           name: event.createdBy.name,
