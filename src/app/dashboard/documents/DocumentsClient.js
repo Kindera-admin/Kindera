@@ -7,10 +7,12 @@ import { toast } from 'sonner';
 import { uploadNGODocument, deleteNGODocument } from '@/app/actions';
 import ConfirmModal from '@/components/ConfirmModal';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
 const STATUS_CONFIG = {
-  pending:  { label: 'Pending Review', color: 'bg-amber-100 text-amber-700',  icon: Clock },
-  verified: { label: 'Verified ✓',     color: 'bg-green-100 text-green-700',  icon: CheckCircle2 },
-  rejected: { label: 'Rejected',        color: 'bg-red-100 text-red-700',      icon: XCircle },
+  pending:  { label: 'Pending Review', tone: 'warning', icon: Clock },
+  verified: { label: 'Verified',       tone: 'success', icon: CheckCircle2 },
+  rejected: { label: 'Rejected',       tone: 'danger',  icon: XCircle },
 };
 
 const DOC_TYPES = [
@@ -90,14 +92,8 @@ export default function DocumentsClient({ documents: initial }) {
   };
 
   return (
-    <div>
-      <div className="mb-8">
-        <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">NGO Profile</p>
-        <h1 className="text-3xl font-bold text-gray-900 mb-1">Document Vault</h1>
-        <p className="text-gray-500 text-sm">
-          Upload your legal certificates. Admin will review and verify them.
-        </p>
-      </div>
+    <div className={PAGE_WIDTH}>
+      <PageHeader title="Document Vault" description="Upload your legal certificates. Admin will review and verify them." />
 
       {/* Upload Form */}
       <div className="border border-gray-100 rounded-2xl p-6 bg-white shadow-sm mb-6">
@@ -175,10 +171,10 @@ export default function DocumentsClient({ documents: initial }) {
                 )}
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${cfg.color}`}>
-                  <Icon className="w-3 h-3" />
+                <Badge tone={cfg.tone}>
+                  <Icon className="size-3" aria-hidden="true" />
                   {cfg.label}
-                </span>
+                </Badge>
                 <a
                   href={doc.url}
                   target="_blank"

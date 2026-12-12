@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { markAttendance, getOrgMembers } from '@/app/actions';
 import Link from 'next/link';
 
+import { PageTitle, PAGE_WIDTH } from '@/components/PageHeader';
 export default function AttendanceClient({ event, initialRecords, companyId, companyName }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -83,16 +84,15 @@ export default function AttendanceClient({ event, initialRecords, companyId, com
   const totalHours = records.reduce((s, r) => s + (r.attended ? r.hoursContributed : 0), 0);
 
   return (
-    <div>
+    <div className={PAGE_WIDTH}>
       {/* Header */}
       <div className="mb-6 flex items-start gap-4">
         <Link href="/dashboard/team" className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors mt-1">
           <ChevronLeft className="w-5 h-5 text-gray-500" />
         </Link>
-        <div className="flex-1">
-          <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Mark Attendance</p>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">{event.title}</h1>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+        <div className="flex-1 min-w-0">
+          <PageTitle title={event.title} description="Mark attendance for this event." />
+          <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-gray-500">
             <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {new Date(event.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</span>
             <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {event.location}</span>
           </div>
@@ -180,7 +180,7 @@ export default function AttendanceClient({ event, initialRecords, companyId, com
                       {r.attended ? (
                         <span className="font-semibold text-brand">{r.hoursContributed}h</span>
                       ) : (
-                        <span className="text-gray-300 text-sm">-</span>
+                        <span className="text-gray-500 text-sm" aria-label="Not recorded">-</span>
                       )}
                     </td>
                   </tr>

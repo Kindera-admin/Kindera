@@ -4,14 +4,12 @@ import { HeartHandshake, MapPin, CalendarDays } from 'lucide-react';
 import { cldImage } from '@/lib/cloudinary';
 import { Card, CardContent } from '@/components/ui/card';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 // Read-only: Kindera staff add and edit these NGOs, so there are no controls here.
 export default function MyNGOsClient({ partners, error }) {
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">My NGOs</h1>
-        <p className="text-gray-600">The NGOs Kindera works with on behalf of your company.</p>
-      </div>
+    <div className={PAGE_WIDTH}>
+      <PageHeader title="My NGOs" description="The NGOs Kindera works with on behalf of your company." />
 
       {error ? (
         <div role="alert" className="text-center py-16 text-red-600">

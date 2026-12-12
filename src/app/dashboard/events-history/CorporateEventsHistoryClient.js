@@ -30,6 +30,8 @@ import ConfirmModal from '@/components/ConfirmModal';
 import { deleteEvent } from '@/app/actions';
 import { toast } from 'sonner';
 
+import { PageTitle, PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
 export default function CorporateEventsHistoryClient({ history: initialHistory, userRole, currentUserId }) {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
@@ -78,15 +80,12 @@ export default function CorporateEventsHistoryClient({ history: initialHistory, 
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`${PAGE_WIDTH} space-y-6`}>
       <div className="flex items-center gap-3">
         <Button variant="outline" size="icon" aria-label="Go back" onClick={() => router.back()} className="shrink-0 text-gray-500 hover:text-gray-900">
           <ArrowLeft className="w-4 h-4" />
         </Button>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">My Organization&apos;s Event History</h1>
-          <p className="text-gray-500 text-sm mt-1">Review events your organization has participated in.</p>
-        </div>
+        <PageTitle title="My Organization's Event History" description="Review events your organization has participated in." />
       </div>
 
       {/* KPI Cards */}
@@ -94,7 +93,7 @@ export default function CorporateEventsHistoryClient({ history: initialHistory, 
         {[
           { label: 'Total Events', value: totalEvents, icon: Calendar, color: 'text-emerald-700 bg-emerald-50' },
           { label: 'Volunteers Expected', value: totalExpected.toLocaleString(), icon: Users, color: 'text-blue-700 bg-blue-50' },
-          { label: 'Volunteers Joined', value: totalJoined.toLocaleString(), icon: Award, color: 'text-purple-700 bg-purple-50' },
+          { label: 'Volunteers Joined', value: totalJoined.toLocaleString(), icon: Award, color: 'text-data-indigo bg-data-indigo/10' },
         ].map((card, idx) => {
           const Icon = card.icon;
           return (
@@ -191,15 +190,15 @@ export default function CorporateEventsHistoryClient({ history: initialHistory, 
                         
                         <td className="px-6 py-4">
                           {item.type === 'internal' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                              <Building2 className="w-3 h-3" />
+                            <Badge tone="success">
+                              <Building2 className="size-3" aria-hidden="true" />
                               Internal Event
-                            </span>
+                            </Badge>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                              <Globe className="w-3 h-3" />
+                            <Badge tone="info">
+                              <Globe className="size-3" aria-hidden="true" />
                               Global Event
-                            </span>
+                            </Badge>
                           )}
                         </td>
 
@@ -253,9 +252,9 @@ export default function CorporateEventsHistoryClient({ history: initialHistory, 
                                   <div key={vol.id} className="flex items-center justify-between p-2 rounded-lg border border-gray-50 bg-gray-50">
                                     <span className="text-sm font-medium text-gray-700 truncate mr-2" title={vol.name}>{vol.name}</span>
                                     {vol.attended ? (
-                                      <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-full shrink-0">
-                                        <CheckCircle2 className="w-3 h-3" /> Attended
-                                      </span>
+                                      <Badge tone="success">
+                                        <CheckCircle2 className="size-3" aria-hidden="true" /> Attended
+                                      </Badge>
                                     ) : (
                                       <span className="flex items-center gap-1 text-xs font-bold text-gray-500 bg-gray-200 px-1.5 py-0.5 rounded-full shrink-0">
                                         <XCircle className="w-3 h-3" /> No Show

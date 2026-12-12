@@ -3,17 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { CalendarDays, MapPin, Clock, ChevronRight, ClipboardCheck } from 'lucide-react';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 export default function AttendanceIndexClient({ events }) {
   const router = useRouter();
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="mb-8">
-        <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Dashboard</p>
-        <h1 className="text-3xl font-bold text-gray-900 mb-1">Mark Attendance</h1>
-        <p className="text-gray-500 text-sm">Select an event to mark attendance for your team members.</p>
-      </div>
+    <div className={PAGE_WIDTH}>
+      <PageHeader title="Mark Attendance" description="Select an event to mark attendance for your team members." />
 
       {events.length === 0 ? (
         <div className="border border-gray-100 rounded-2xl bg-white shadow-sm p-16 text-center">

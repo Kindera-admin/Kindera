@@ -9,6 +9,8 @@ import { generateTeamLogins, bulkCreateFromExcel } from '@/app/actions';
 import { accountRowsFromSheet, loginSlug } from '@/lib/loginName';
 import Link from 'next/link';
 
+import { PageTitle, PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
 export default function GenerateLoginsClient({ role, companyId, companyName }) {
   const router = useRouter();
 
@@ -101,17 +103,13 @@ export default function GenerateLoginsClient({ role, companyId, companyName }) {
   };
 
   return (
-    <div>
+    <div className={PAGE_WIDTH}>
       {/* Header */}
       <div className="mb-8 flex items-start gap-4">
         <Link href={role === 'admin' ? '/admin/corporate' : '/dashboard/team'} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors mt-1">
           <ChevronLeft className="w-5 h-5 text-gray-500" />
         </Link>
-        <div>
-          <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Team Management</p>
-          <h1 className="text-3xl font-bold text-gray-900 mb-1">Generate Logins</h1>
-          <p className="text-gray-500 text-sm">Bulk create approved accounts for corporate volunteers.</p>
-        </div>
+        <PageTitle title="Generate Logins" description="Bulk create approved accounts for corporate volunteers." />
       </div>
 
       {!results ? (
@@ -187,9 +185,7 @@ export default function GenerateLoginsClient({ role, companyId, companyName }) {
                         Columns: Name (required), ID (optional — becomes the login, e.g. {loginSlug(companyName)}-1001), Email (optional)
                       </span>
                       {excelFile && (
-                        <span className="mt-4 px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
-                          Selected: {excelFile.name}
-                        </span>
+                        <Badge tone="success" className="mt-4 max-w-full truncate">Selected: {excelFile.name}</Badge>
                       )}
                     </label>
                   </div>

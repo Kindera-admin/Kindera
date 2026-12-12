@@ -2,7 +2,7 @@ import { SkeletonCard } from '@/components/SkeletonPulse';
 
 export default function DashboardLoading() {
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="mx-auto w-full max-w-6xl">
       {/* Page title skeleton */}
       <div className="h-8 w-40 bg-gray-200 animate-pulse rounded mb-8 mx-auto" />
 

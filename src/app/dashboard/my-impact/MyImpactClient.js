@@ -83,14 +83,12 @@ function EventCard({ event, userName, onShowCertificate }) {
             </Link>
             <div className="flex items-center gap-2 flex-shrink-0">
               {saved && (
-                <span className="flex items-center gap-1 bg-green-50 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full">
-                  <CheckCircle2 className="w-3 h-3" /> Logged
-                </span>
+                <Badge tone="success">
+                  <CheckCircle2 className="size-3" aria-hidden="true" /> Logged
+                </Badge>
               )}
               {event.lifecycle !== 'ended' && (
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${event.lifecycle === 'live' ? 'bg-green-100 text-green-800' : 'bg-blue-50 text-blue-700'}`}>
-                  {event.lifecycle.charAt(0).toUpperCase() + event.lifecycle.slice(1)}
-                </span>
+                <StatusBadge status={event.lifecycle} />
               )}
               {event.myRegistrationStatus && (
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -192,6 +190,9 @@ function EventCard({ event, userName, onShowCertificate }) {
 
 import { Button } from '@/components/ui/button';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/StatusBadge';
 export default function MyImpactClient({ events, stats }) {
   const pastEvents = events.filter(e => e.isPast);
   const upcomingEvents = events.filter(e => !e.isPast);
@@ -243,17 +244,15 @@ export default function MyImpactClient({ events, stats }) {
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto print:max-w-none print:w-full print:m-0">
+    <div className={`${PAGE_WIDTH} print:max-w-none print:w-full print:m-0`}>
       <div className="print:hidden">
-        {/* Header */}
-      <div className="mb-8">
-        <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">My Dashboard</p>
-        <h1 className="text-3xl font-bold text-gray-900 mb-1">My Volunteer Impact</h1>
-        <p className="text-gray-500 text-sm">
+      <PageHeader
+        title="My Volunteer Impact"
+        description={<>
           {stats.companyName && <span className="font-medium text-gray-700">{stats.companyName} · </span>}
           Log your hours for past events and track your personal contribution.
-        </p>
-      </div>
+        </>}
+      />
 
       {/* Personal KPI Cards */}
       <div className="grid grid-cols-3 gap-4 mb-6">
@@ -342,15 +341,15 @@ export default function MyImpactClient({ events, stats }) {
                     </span>
                     <span className="text-gray-300 text-xs">•</span>
                     {ev.companyName ? (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center gap-1">
-                        <Building2 className="w-2.5 h-2.5" />
+                      <Badge tone="success">
+                        <Building2 className="size-3" aria-hidden="true" />
                         Internal Event ({ev.companyName})
-                      </span>
+                      </Badge>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 flex items-center gap-1">
-                        <Globe className="w-2.5 h-2.5" />
+                      <Badge tone="info">
+                        <Globe className="size-3" aria-hidden="true" />
                         Global Event
-                      </span>
+                      </Badge>
                     )}
                   </div>
                 </div>

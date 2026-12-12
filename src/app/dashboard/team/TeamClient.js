@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Users, Clock, Settings, Download, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 export default function TeamClient({ members, stats, orgName }) {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,17 +16,12 @@ export default function TeamClient({ members, stats, orgName }) {
   );
 
   return (
-    <div>
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Corporate Team</p>
-          <h1 className="text-3xl font-bold text-gray-900 mb-1">{orgName} Volunteers</h1>
-          <p className="text-gray-500 text-sm">Manage your team members and track their volunteering hours.</p>
-        </div>
+    <div className={PAGE_WIDTH}>
+      <div className={PAGE_HEADER_ROW}>
+        <PageTitle title={`${orgName} Volunteers`} description="Manage your team members and track their volunteering hours." />
         <Button
           onClick={() => router.push('/dashboard/team/generate')}
-          className="gap-2 bg-brand hover:bg-brand-strong text-white"
+          className="gap-2"
         >
           <Plus className="w-4 h-4" />
           Generate Logins

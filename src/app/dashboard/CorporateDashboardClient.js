@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Users, Clock, CalendarDays, Building2, Plus, UsersRound, MessageSquare, ClipboardList, PlusCircle, ClipboardCheck, FileText, Settings, ArrowRight, Loader2 } from 'lucide-react';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 // Dynamically import recharts to avoid SSR crash
 const BarChart = dynamic(() => import('recharts').then(m => m.BarChart), { ssr: false });
 const Bar = dynamic(() => import('recharts').then(m => m.Bar), { ssr: false });
@@ -105,14 +106,9 @@ export default function CorporateDashboardClient({ stats, monthly, quarterly, se
   const years = Array.from({ length: currentYear - startYear + 1 }, (_, i) => currentYear - i);
 
   return (
-    <div className="w-full max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">SPOC Dashboard</p>
-          <h1 className="text-3xl font-bold text-gray-900 mb-1">Team Overview</h1>
-          <p className="text-gray-500 text-sm">Live KPIs for your corporate volunteer programme.</p>
-        </div>
+    <div className={PAGE_WIDTH}>
+      <div className={PAGE_HEADER_ROW}>
+        <PageTitle title="Team Overview" description="Live KPIs for your corporate volunteer programme." />
         <div>
           <select 
             value={selectedYear || currentYear} 

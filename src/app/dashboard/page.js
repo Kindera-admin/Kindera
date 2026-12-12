@@ -8,11 +8,7 @@ import { CalendarDays, MapPin, FileText, Users, Building2, ArrowRight, MessageSq
 import CorporateDashboardClient from './CorporateDashboardClient';
 import NameUpdateClient from './NameUpdateClient';
 
-const ROLE_LABELS = {
-  ngo: 'NGO Representative',
-  org_spoc: 'Organisation SPOC',
-  org_member: 'Organisation Member',
-};
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 
 export default async function DashboardPage({ searchParams }) {
   const user = await getCurrentUser();
@@ -96,19 +92,11 @@ export default async function DashboardPage({ searchParams }) {
   ].filter(Boolean);
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      {/* Welcome Header */}
-      <div className="mb-8">
-        <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">
-          {ROLE_LABELS[user.role] || user.role}
-        </p>
-        <h1 className="text-3xl font-bold text-gray-900">
-          Welcome back, {user.name?.split(' ')[0] || 'there'} 👋
-        </h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Here&apos;s what&apos;s happening on the Kindera platform today.
-        </p>
-      </div>
+    <div className={PAGE_WIDTH}>
+      <PageHeader
+        title={`Welcome back, ${user.name?.split(' ')[0] || 'there'}`}
+        description="Here's what's happening on the Kindera platform today."
+      />
 
       {/* Upcoming Events (for org users) */}
       {isOrgUser && events.length > 0 && (

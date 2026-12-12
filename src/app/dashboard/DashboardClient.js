@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTransition, useState } from 'react';
 import { Users, CalendarDays, UserPlus, Building2, ArrowRight, Loader2, FileText, BarChart3, Briefcase } from 'lucide-react';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 const cards = [
   {
     title: 'Manage Events',
@@ -133,19 +134,11 @@ export default function DashboardClient({ userRole }) {
     : cards;
 
   return (
-    <div className="w-full max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="mb-10">
-        <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">
-          Control Centre
-        </p>
-        <h1 className="text-3xl font-bold text-gray-900 mb-1">
-          {userRole === 'employee' ? 'Employee Dashboard' : 'Admin Dashboard'}
-        </h1>
-        <p className="text-gray-500 text-sm">
-          {userRole === 'employee' ? 'Manage NGO partners and generate NGO logins.' : 'Manage the Kindera platform — users, events, and NGO partners.'}
-        </p>
-      </div>
+    <div className={PAGE_WIDTH}>
+      <PageHeader
+        title={userRole === 'employee' ? 'Employee Dashboard' : 'Admin Dashboard'}
+        description={userRole === 'employee' ? 'Manage NGO partners and generate NGO logins.' : 'Manage the Kindera platform — users, events, and NGO partners.'}
+      />
 
       {/* Card Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
