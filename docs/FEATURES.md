@@ -68,6 +68,7 @@ We have implemented and successfully deployed 4 significant features to make Kin
   - Automatically restricts the Select role dropdown to **NGO Representative** only when accessed by an employee, ensuring they can only register NGO users.
   - Updated server-side authorization in `registerUser` and `adminUploadNGODocument` server actions to allow employees to perform this action securely, rejecting any attempt to create other user roles (like admins or SPOCs).
   - Wrapped the registration form in `<Suspense>` to handle URL queries (`?role=ngo`) safely during server-side pre-rendering.
+* **NGO ID is optional**: The NGO ID / Registration Number field on sign-up and on Register New User is optional. An NGO left without one gets a generated internal id such as `NGO-3F9A1C2B`, because monthly reports are keyed by it. An entered ID is stored trimmed.
 
 ---
 
@@ -151,7 +152,7 @@ We have implemented and successfully deployed 4 significant features to make Kin
 ---
 
 ## 🏢 15. Companies as Records
-* **Admin-managed companies**: Admins and Kindera staff (`employee`) create, rename and archive companies, and set their logos, at [/admin/companies](/admin/companies). Archived companies can be restored.
+* **Admin-managed companies**: Only admins create, rename, archive and restore companies, and set any company's logo, at [/admin/companies](/admin/companies). Kindera staff (`employee`) cannot open that page or make those changes; they still see the company list where they need it (NGO Partners).
 * **Registration against a company**: Admins register SPOCs and corporate employees (`org_member`) against a company instead of typing an organisation name.
 * **Public signup**: The public signup page offers Volunteer and NGO only. Corporate accounts are created by admins.
 * **Shared company dashboard**: All SPOCs of a company see one shared dashboard. Any of them can manage the company's events, registrations and attendance, and delete the company's internal events from the events history page (public events cannot be deleted there).

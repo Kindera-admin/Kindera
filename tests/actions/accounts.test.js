@@ -57,6 +57,22 @@ describe('signup (public)', () => {
     const ngo = await User.findOne({ username: 'green' });
     expect(ngo).toMatchObject({ ngoName: 'Green Earth', name: 'Green Earth', status: 'pending' });
   });
+  // NGO ID is optional. Reports are keyed by it and it is unique, so a blank one
+  // is replaced by a generated internal id rather than stored empty.
+  it('gives an NGO that signs up without an NGO ID a generated one', async () => {
+    for (const username of ['no-id-1', 'no-id-2']) {
+      const res = await signup(form({ ...base, username, role: 'ngo', ngoName: `Org ${username}`, ngoId: '  ' }));
+      expect(res.success).toBe(true);
+    }
+    const ids = (await User.find({ username: /^no-id-/ }).lean()).map((u) => u.ngoId);
+    expect(ids).toHaveLength(2);
+    for (const id of ids) expect(id).toMatch(/^NGO-[0-9A-F]{8}$/);
+    expect(new Set(ids).size).toBe(2);
+  });
+  it('keeps the NGO ID an NGO does enter, trimmed', async () => {
+    await signup(form({ ...base, username: 'with-id', role: 'ngo', ngoName: 'With Id', ngoId: '  DARPAN-42 ' }));
+    expect((await User.findOne({ username: 'with-id' })).ngoId).toBe('DARPAN-42');
+  });
   it('requires an NGO name for NGOs', async () => {
     const res = await signup(form({ ...base, username: 'nameless', role: 'ngo', ngoId: 'N-2' }));
     expect(res).toEqual({ success: false, message: 'NGO name is required' });

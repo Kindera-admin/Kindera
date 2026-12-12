@@ -914,6 +914,14 @@ describe('deleteUser for an NGO login', () => {
 });
 
 describe('registerUser for an NGO', () => {
+  it('registers an NGO without an NGO ID, generating one', async () => {
+    const w = await makeWorld();
+    await actAs(w.admin);
+    const res = await registerUser(form({ username: 'ngo-no-id', password: 'secret123', role: 'ngo', name: 'No Id Trust' }));
+    expect(res.success).toBe(true);
+    expect((await User.findById(res.userId).lean()).ngoId).toMatch(/^NGO-[0-9A-F]{8}$/);
+  });
+
   it('stores the NGO name when an admin or employee registers an NGO login', async () => {
     const w = await makeWorld();
     let n = 0;

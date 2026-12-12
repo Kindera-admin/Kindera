@@ -13,6 +13,7 @@ import crypto from 'node:crypto';
 import { getCurrentUser } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 
+import { generateNgoId } from '@/lib/ngoId';
 const NGO_STAFF_ONLY = 'Only admins and employees can manage NGO partners';
 
 const NGO_NOT_FOUND = { success: false, message: 'NGO partner not found' };
@@ -333,7 +334,7 @@ export async function generateNGOLogin(partnerId) {
     let user = null;
     for (let attempt = 0; attempt < 5 && !user; attempt++) {
       const username = `${slug}-${String(crypto.randomInt(0, 10000)).padStart(4, '0')}`;
-      const ngoId = `NGO-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+      const ngoId = generateNgoId();
       if (await User.exists({ $or: [{ username }, { ngoId }] })) continue;
       try {
         user = await User.create({

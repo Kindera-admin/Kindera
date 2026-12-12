@@ -11,6 +11,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/session';
 
+import { ngoIdFor } from '@/lib/ngoId';
 async function signToken(user) {
   const secretKey = new TextEncoder().encode(process.env.JWT_SECRET);
   const payload = {
@@ -130,10 +131,6 @@ export async function registerUser(formData) {
       return { success: false, message: 'Cannot create additional admin accounts' };
     }
 
-    if (role === 'ngo' && !ngoId) {
-      return { success: false, message: 'NGO ID is required for NGO users' };
-    }
-    
     const existingUser = await User.findOne({ username });
     if (existingUser) {
       return { success: false, message: 'User already exists' };
@@ -148,7 +145,7 @@ export async function registerUser(formData) {
     };
     
     if (role === 'ngo') {
-      userData.ngoId = ngoId;
+      userData.ngoId = await ngoIdFor(ngoId); // optional: generated when left blank
       userData.ngoName = name; // an NGO's organisation name is its display name
     }
     
@@ -236,7 +233,7 @@ export async function signup(formData) {
     };
 
     if (role === 'ngo') {
-      userData.ngoId = ngoId;
+      userData.ngoId = await ngoIdFor(ngoId); // optional: generated when left blank
       userData.ngoName = ngoName;
       userData.name = ngoName; // an NGO's display name is its organisation
     } else {

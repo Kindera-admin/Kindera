@@ -203,9 +203,9 @@ export default function RegisterForm({ userRole, companies = [] }) {
           {/* NGO ID */}
           {selectedRole === 'ngo' && (
             <div className="space-y-2">
-              <Label htmlFor="ngoId">NGO ID / Registration Number</Label>
+              <Label htmlFor="ngoId">NGO ID / Registration Number <span className="font-normal text-gray-500">(optional)</span></Label>
               <Input id="ngoId" className="w-full" placeholder="NGO registration number"
-                {...register('ngoId', { required: 'NGO ID is required for NGO users' })} />
+                {...register('ngoId')} />
               {errors.ngoId && <p className="text-sm text-red-500">{errors.ngoId.message}</p>}
             </div>
           )}
