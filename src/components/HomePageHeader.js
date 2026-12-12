@@ -14,9 +14,9 @@ export default function HomePageHeader() {
   const { user, clearAuth, isAuthenticated } = useAuthStore();
   const router = useRouter();
   const isLoggedIn = isAuthenticated();
-  const isOrgUser = user?.role === 'org_spoc' || user?.role === 'org_member';
-  const isAdmin = user?.role === 'admin';
-  const isNGO = user?.role === 'ngo';
+  // Every signed-in role has a home: staff work in /admin, and /dashboard sends
+  // everyone else (NGO, SPOC, member, volunteer) on to theirs.
+  const dashboardHref = ['admin', 'employee'].includes(user?.role) ? '/admin' : '/dashboard';
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +53,9 @@ export default function HomePageHeader() {
     { label: 'Gallery', href: '/#gallery' },
     { label: 'Events', href: '/#events' },
   ];
-  if (isLoggedIn) {
+  // Sign-in state lives in browser storage, so add signed-in links only after mount:
+  // the server render has no user, and a different first render breaks hydration.
+  if (mounted && isLoggedIn) {
     navLinks.push({ label: 'NGO Partners', href: '/partners' });
   }
 
@@ -107,9 +109,9 @@ export default function HomePageHeader() {
             {/* Auth Buttons */}
             {mounted && isLoggedIn ? (
               <div className="flex items-center gap-6">
-                {(isAdmin || isNGO || isOrgUser) && (
+                {isLoggedIn && (
                   <Link
-                    href={isAdmin ? "/admin" : "/dashboard"}
+                    href={dashboardHref}
                     className="relative text-[14px] font-medium tracking-wide transition-colors duration-300 group"
                     style={{ color: '#2c2c2c' }}
                   >
@@ -207,9 +209,9 @@ export default function HomePageHeader() {
 
             {mounted && isLoggedIn ? (
               <>
-                {(isAdmin || isNGO || isOrgUser) && (
+                {isLoggedIn && (
                   <motion.a
-                    href={isAdmin ? "/admin" : "/dashboard"}
+                    href={dashboardHref}
                     onClick={() => setMenuOpen(false)}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}

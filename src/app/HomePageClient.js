@@ -1,7 +1,7 @@
 'use client';
 
 import { cldImage } from '@/lib/cloudinary';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, useInView } from 'framer-motion';
@@ -60,6 +60,10 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
   const carouselRef = useRef(null);
   const carouselOnScreen = useInView(carouselRef, { margin: '100px' });
   const [carouselPaused, setCarouselPaused] = useState(false);
+  // Sign-in state lives in browser storage; render signed-in sections only after
+  // mount so the first render matches the server's.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const trackState = carouselPaused || !carouselOnScreen ? ' is-paused' : '';
 
   const steps = [
@@ -398,7 +402,7 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
       </section>
 
       {/* Events - only shown to logged-in users */}
-      {isAuthenticated() && (
+      {mounted && isAuthenticated() && (
         <section id="events" className="py-24 bg-white border-t border-black/5">
           <div className="max-w-7xl mx-auto px-5">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
