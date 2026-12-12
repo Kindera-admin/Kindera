@@ -5,7 +5,7 @@ import { actAs } from '../helpers/auth.js';
 import { makeWorld, makeEvent } from '../helpers/factories.js';
 import {
   listCompanies, createCompany, renameCompany, archiveCompany, restoreCompany, updateCompanyLogo,
-} from '@/app/companyActions';
+} from '@/app/actions/companies';
 
 describe('company admin actions', () => {
   it('lets admins and staff create companies', async () => {

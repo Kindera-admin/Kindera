@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { updateProfileName, updatePassword, updateEmail } from '@/app/actions';
-import { updateCompanyLogo } from '@/app/companyActions';
+import { updateCompanyLogo } from '@/app/actions/companies';
 
 export default function SettingsClient({ user, companyLogo = '' }) {
   const router = useRouter();

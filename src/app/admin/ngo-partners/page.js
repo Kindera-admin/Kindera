@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { getAllNGOPartners } from '@/app/actions';
-import { listCompanies } from '@/app/companyActions';
+import { listCompanies } from '@/app/actions/companies';
 import NGOPartnersClient from './NGOPartnersClient';
 
 export default async function AdminNGOPartnersPage() {

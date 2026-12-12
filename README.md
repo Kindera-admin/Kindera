@@ -94,7 +94,7 @@ Rollback after cleanup:
 ```
 src/
 ├── app/
-│   ├── actions.js          # nearly all server logic ("use server" actions)
+│   ├── actions/            # server logic: one "use server" file per area, re-exported by index.js
 │   ├── admin/              # admin and employee Control Centre pages
 │   ├── dashboard/          # NGO, corporate and volunteer dashboards
 │   ├── events/             # event list, creation and registration
@@ -103,14 +103,14 @@ src/
 │   ├── partners/           # public NGO partners page
 │   └── api/                # upload route only (everything else is a server action)
 ├── components/             # shared components; shadcn/ui primitives in components/ui
-├── lib/                    # db connection, auth helpers, utils
+├── lib/                    # db connection, auth and session helpers, utils
 ├── models/                 # Mongoose models (User, Event, Attendance, Report, …)
 └── middleware.js           # cookie auth and role gate for page routes
 scripts/                    # one-off maintenance scripts (see above)
 docs/FEATURES.md            # detailed feature notes
 ```
 
-Pages use the same pattern throughout. `page.js` is a server component that fetches data through `actions.js` and renders a `*Client.js` client component, and `loading.js` supplies a skeleton.
+Pages use the same pattern throughout. `page.js` is a server component that fetches data through the server actions in `actions/` and renders a `*Client.js` client component, and `loading.js` supplies a skeleton.
 
 ## Deployment
 

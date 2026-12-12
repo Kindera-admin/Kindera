@@ -4,7 +4,7 @@ import { actAs } from '../helpers/auth.js';
 import { makeWorld } from '../helpers/factories.js';
 import {
   listCompanies, createCompany, renameCompany, archiveCompany, restoreCompany, updateCompanyLogo,
-} from '@/app/companyActions';
+} from '@/app/actions/companies';
 
 const RAW = 'MongoServerError: connection reset by internal-host-17';
 

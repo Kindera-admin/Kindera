@@ -10,7 +10,7 @@ import { cldImage } from '@/lib/cloudinary';
 import ConfirmModal from '@/components/ConfirmModal';
 import {
   createCompany, renameCompany, archiveCompany, restoreCompany, updateCompanyLogo,
-} from '@/app/companyActions';
+} from '@/app/actions/companies';
 
 export default function CompaniesClient({ companies }) {
   const router = useRouter();

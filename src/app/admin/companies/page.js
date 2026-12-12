@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
-import { listCompanies } from '@/app/companyActions';
+import { listCompanies } from '@/app/actions/companies';
 import CompaniesClient from './CompaniesClient';
 
 export const metadata = { title: 'Companies · Kindera' };
