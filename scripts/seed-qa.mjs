@@ -43,7 +43,7 @@ export async function seedQa(db, { credsFile = path.join('backups', 'qa-accounts
   const a = await company(QA_COMPANIES[0]);
   const b = await company(QA_COMPANIES[1]);
   const accounts = [
-    ['admin', 'admin', null], ['spoc-a1', 'org_spoc', a._id], ['spoc-a2', 'org_spoc', a._id],
+    ['admin', 'admin', null], ['employee', 'employee', null], ['spoc-a1', 'org_spoc', a._id], ['spoc-a2', 'org_spoc', a._id],
     ['member-a', 'org_member', a._id], ['spoc-b', 'org_spoc', b._id], ['volunteer', 'volunteer', null], ['ngo', 'ngo', null],
   ];
   const creds = [];

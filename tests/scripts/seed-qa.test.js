@@ -44,8 +44,10 @@ describe('seeding (D3)', () => {
     const lines = [];
     const file = credsFile();
     await seedQa(db, { credsFile: file, log: (l) => lines.push(l) });
-    expect(await db.collection('users').countDocuments({ username: /^qa-/ })).toBe(7);
-    expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toHaveLength(7);
+    expect(await db.collection('users').countDocuments({ username: /^qa-/ })).toBe(8);
+    expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toHaveLength(8);
+    expect(await db.collection('users').distinct('role', { username: /^qa-/ })).toEqual(
+      expect.arrayContaining(['admin', 'employee', 'ngo', 'org_spoc', 'org_member', 'volunteer']));
     expect(lines.join('\n')).toMatch(/npm run seed:qa -- --remove/);
   });
 });
@@ -80,8 +82,8 @@ describe('--remove (D2)', () => {
 
     const lines = [];
     const counts = await removeQa(db, { log: (l) => lines.push(l) });
-    expect(counts).toEqual({ events: 3, attendances: 2, messages: 2, users: 7, companies: 2 });
-    expect(lines.join('\n')).toMatch(/3 events, 2 attendance records, 2 messages, 7 users and 2 companies/);
+    expect(counts).toEqual({ events: 3, attendances: 2, messages: 2, users: 8, companies: 2 });
+    expect(lines.join('\n')).toMatch(/3 events, 2 attendance records, 2 messages, 8 users and 2 companies/);
 
     expect((await ev.find({}).toArray()).map((e) => e.title)).toEqual(['Real public']);
     expect(await att.countDocuments()).toBe(1);
