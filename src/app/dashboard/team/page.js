@@ -16,7 +16,7 @@ export default async function TeamPage() {
   const companyName = user.companyId ? await getCompanyName(user.companyId) : null;
 
   return (
-    <div className="w-full max-w-5xl mx-auto">
+    <div className="w-full">
       <TeamClient
         members={membersResult.members || []}
         stats={statsResult.stats || {}}

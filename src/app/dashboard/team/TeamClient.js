@@ -6,6 +6,7 @@ import { Users, Clock, Settings, Download, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
+import StatusBadge from '@/components/StatusBadge';
 export default function TeamClient({ members, stats, orgName }) {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
@@ -96,11 +97,7 @@ export default function TeamClient({ members, stats, orgName }) {
                       {member.totalVolunteerHours}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${
-                        member.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                      }`}>
-                        {member.status}
-                      </span>
+                      <StatusBadge status={member.status || 'pending'} />
                     </td>
                   </tr>
                 ))}

@@ -25,7 +25,7 @@ export default async function AttendancePage({ params }) {
   const { records = [] } = await getEventAttendance(eventId, companyId);
 
   return (
-    <div className="w-full max-w-5xl mx-auto">
+    <div className="w-full">
       <AttendanceClient
         event={JSON.parse(JSON.stringify(event))}
         initialRecords={records}

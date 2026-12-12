@@ -256,9 +256,9 @@ export default function CorporateEventsHistoryClient({ history: initialHistory, 
                                         <CheckCircle2 className="size-3" aria-hidden="true" /> Attended
                                       </Badge>
                                     ) : (
-                                      <span className="flex items-center gap-1 text-xs font-bold text-gray-500 bg-gray-200 px-1.5 py-0.5 rounded-full shrink-0">
-                                        <XCircle className="w-3 h-3" /> No Show
-                                      </span>
+                                      <Badge tone="neutral" className="shrink-0">
+                                        <XCircle className="size-3" aria-hidden="true" /> No Show
+                                      </Badge>
                                     )}
                                   </div>
                                 ))}

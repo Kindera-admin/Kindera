@@ -11,7 +11,7 @@ export default async function DocumentsPage() {
   const { documents = [] } = await getNGODocuments();
 
   return (
-    <div className="w-full max-w-3xl mx-auto">
+    <div className="w-full">
       <DocumentsClient documents={documents} />
     </div>
   );

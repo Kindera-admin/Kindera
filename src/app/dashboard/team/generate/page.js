@@ -19,7 +19,7 @@ export default async function GenerateLoginsPage({ searchParams }) {
   if (!companyName) redirect(user.role === 'admin' ? '/admin/corporate' : '/dashboard');
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full">
       <GenerateLoginsClient role={user.role} companyId={companyId} companyName={companyName} />
     </div>
   );

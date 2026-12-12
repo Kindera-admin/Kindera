@@ -285,7 +285,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
                       key={contact._id}
                       onClick={() => setActiveContact(contact)}
                       className={`w-full flex items-center gap-3 px-4 py-3 transition-all text-left ${
-                        isActive ? 'bg-brand-tint border-r-2 border-brand' : 'hover:bg-gray-50'
+                        isActive ? 'bg-brand-tint' : 'hover:bg-gray-50'
                       }`}
                     >
                       <div className="relative">

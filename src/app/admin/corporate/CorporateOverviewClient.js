@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
 const STAT_ICONS = {
   members: Users,
   hours: Clock,
@@ -263,13 +264,9 @@ export default function CorporateOverviewClient({ orgs }) {
                         <div>
                           <div className="flex items-center gap-2">
                             <h4 className="text-sm font-bold text-gray-900 leading-snug">{ev.title}</h4>
-                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                              ev.isCorporate 
-                                ? 'bg-emerald-100 text-emerald-800' 
-                                : 'bg-blue-100 text-blue-800'
-                            }`}>
+                            <Badge tone={ev.isCorporate ? 'success' : 'info'} className="shrink-0">
                               {ev.isCorporate ? 'Personal/Corp' : 'Global'}
-                            </span>
+                            </Badge>
                           </div>
                           <span className="text-xs text-gray-500 block mt-1">
                             {new Date(ev.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}

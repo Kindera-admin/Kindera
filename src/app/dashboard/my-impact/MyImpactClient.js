@@ -91,13 +91,10 @@ function EventCard({ event, userName, onShowCertificate }) {
                 <StatusBadge status={event.lifecycle} />
               )}
               {event.myRegistrationStatus && (
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                  event.myRegistrationStatus === 'approved' ? 'bg-emerald-100 text-emerald-800' : 
-                  event.myRegistrationStatus === 'rejected' ? 'bg-red-100 text-red-800' : 
-                  'bg-amber-100 text-amber-800'
-                }`}>
-                  Reg: {event.myRegistrationStatus.charAt(0).toUpperCase() + event.myRegistrationStatus.slice(1)}
-                </span>
+                <StatusBadge
+                  status={event.myRegistrationStatus}
+                  label={`Reg: ${event.myRegistrationStatus.charAt(0).toUpperCase() + event.myRegistrationStatus.slice(1)}`}
+                />
               )}
             </div>
           </div>

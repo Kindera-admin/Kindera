@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { CalendarDays, MapPin, Clock, ChevronRight, ClipboardCheck } from 'lucide-react';
 
 import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
+import StatusBadge from '@/components/StatusBadge';
 export default function AttendanceIndexClient({ events }) {
   const router = useRouter();
 
@@ -27,7 +28,7 @@ export default function AttendanceIndexClient({ events }) {
               {/* Status colour dot */}
               <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 mt-0.5 ${
                 event.lifecycle === 'live' ? 'bg-green-500' :
-                event.lifecycle === 'ended' ? 'bg-gray-400' : 'bg-blue-500'
+                event.lifecycle === 'ended' ? 'bg-gray-400' : 'bg-data-blue'
               }`} />
 
               <div className="flex-1 min-w-0">
@@ -55,14 +56,7 @@ export default function AttendanceIndexClient({ events }) {
               </div>
 
               {/* Status badge */}
-              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${
-                event.lifecycle === 'live' ? 'bg-green-100 text-green-700' :
-                event.lifecycle === 'ended' ? 'bg-gray-100 text-gray-500' :
-                'bg-blue-100 text-blue-700'
-              }`}>
-                {event.lifecycle === 'live' ? 'Live' :
-                 event.lifecycle === 'ended' ? 'Ended' : 'Upcoming'}
-              </span>
+              <StatusBadge status={event.lifecycle || 'upcoming'} className="shrink-0" />
 
               <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-brand transition-colors flex-shrink-0" />
             </button>
