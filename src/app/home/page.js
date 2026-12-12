@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import HomeButtons from '@/components/HomeButtons';
 import EventHost from '@/components/EventHost';
@@ -10,7 +9,7 @@ export default async function UserHome() {
   const user = await getCurrentUser();
   
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
   
   // Get upcoming events

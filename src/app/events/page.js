@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getEvents, getMyRegisteredEventIds } from '@/app/actions';
 import EventsClient from './EventsClient';
 
@@ -7,7 +6,7 @@ export default async function EventsPage() {
   const user = await getCurrentUser();
   
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
   
   const [result, regResult] = await Promise.all([

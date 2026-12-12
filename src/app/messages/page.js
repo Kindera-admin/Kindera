@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getChatContacts, getMyAnnouncements } from '@/app/actions';
 import ChatClient from './ChatClient';
 
@@ -10,7 +10,7 @@ export const metadata = {
 
 export default async function MessagesPage({ searchParams }) {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
 
   const allowedRoles = ['admin', 'ngo', 'org_spoc', 'employee', 'org_member'];
   if (!allowedRoles.includes(user.role)) redirect('/dashboard');

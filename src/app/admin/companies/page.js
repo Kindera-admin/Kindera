@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { listCompanies } from '@/app/actions/companies';
 import CompaniesClient from './CompaniesClient';
 
@@ -7,7 +7,7 @@ export const metadata = { title: 'Companies · Kindera' };
 
 export default async function CompaniesPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   if (user.role !== 'admin' && user.role !== 'employee') redirect('/dashboard');
 
   const { companies = [] } = await listCompanies({ includeArchived: true });

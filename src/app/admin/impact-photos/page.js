@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getImpactPhotos } from '@/app/actions';
 import ImpactPhotosClient from './ImpactPhotosClient';
 
 export default async function ImpactPhotosPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   if (user.role !== 'admin') redirect('/dashboard');
 
   const { photos } = await getImpactPhotos();

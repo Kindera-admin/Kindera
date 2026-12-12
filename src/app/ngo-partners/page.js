@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation';
 import { cldImage } from '@/lib/cloudinary';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getAllNGOPartners } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -8,7 +7,7 @@ import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 export default async function NGOPartnersPage() {
   const user = await getCurrentUser();
 
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
 
   const { partners = [] } = await getAllNGOPartners();
 

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import RegisterForm from './RegisterForm';
 import { listCompanies } from '@/app/actions/companies';
 
@@ -9,7 +9,7 @@ export default async function RegisterPage() {
   const user = await getCurrentUser();
   
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
   
   if (user.role !== 'admin' && user.role !== 'employee') {

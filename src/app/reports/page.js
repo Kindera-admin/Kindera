@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import connectDB from '@/lib/db';
 import Report from '@/models/Report';
 import ReportsClient from './ReportsClient';
@@ -8,7 +7,7 @@ export default async function ReportsPage({ searchParams }) {
   const user = await getCurrentUser();
   
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
   
   const { month = '' } =  await searchParams;

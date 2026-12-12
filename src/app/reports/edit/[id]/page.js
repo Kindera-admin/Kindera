@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import connectDB from '@/lib/db';
 import Report from '@/models/Report';
 import { isValidObjectId } from 'mongoose';
@@ -12,7 +12,7 @@ export default async function ViewReportPage({ params }) {
   const user = await getCurrentUser();
   
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
   
   if (!isValidObjectId(id)) {

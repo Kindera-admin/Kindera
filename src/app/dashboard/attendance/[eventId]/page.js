@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { isValidObjectId } from 'mongoose';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getEventAttendance } from '@/app/actions';
 import AttendanceClient from './AttendanceClient';
 import { getCompanyName, canSeeEvent } from '@/lib/company';
@@ -11,7 +11,7 @@ export default async function AttendancePage({ params }) {
   const { eventId } = await params;
   const user = await getCurrentUser();
   
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   if (user.role !== 'admin' && user.role !== 'org_spoc') redirect('/dashboard');
   if (!isValidObjectId(eventId)) redirect('/dashboard');
 

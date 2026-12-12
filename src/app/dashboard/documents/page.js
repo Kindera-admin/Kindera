@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getNGODocuments } from '@/app/actions';
 import DocumentsClient from './DocumentsClient';
 
 export default async function DocumentsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   if (user.role !== 'ngo') redirect('/dashboard');
 
   const { documents = [] } = await getNGODocuments();

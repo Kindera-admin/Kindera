@@ -19,6 +19,14 @@ export async function middleware(request) {
   const token = request.cookies.get('auth-token')?.value;
   const isAuthenticated = !!token;
 
+  // A page found no user behind this cookie (see redirectToLogin): drop it and show
+  // the login form, instead of sending it back to a page that will bounce it again.
+  if (path === '/login' && isAuthenticated && request.nextUrl.searchParams.get('session') === 'expired') {
+    const response = NextResponse.next();
+    response.cookies.delete('auth-token');
+    return response;
+  }
+
   if (isPublicPath && isAuthenticated) {
     const role = await getTokenRole(token);
     const dest = (role === 'admin' || role === 'employee') ? '/admin' : '/dashboard';

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getCompaniesByIds } from '@/lib/company';
 import { ngoEventCompanies } from '@/lib/ngo';
 import connectDB from '@/lib/db';
@@ -10,7 +10,7 @@ export default async function CreateEventPage() {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
 
   // Only admin, NGO, and org_spoc can create events

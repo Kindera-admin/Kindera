@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation';
 import { isValidObjectId } from 'mongoose';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getCompanyName } from '@/lib/company';
 import GenerateLoginsClient from './GenerateLoginsClient';
 
 export default async function GenerateLoginsPage({ searchParams }) {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   if (user.role !== 'admin' && user.role !== 'org_spoc') redirect('/dashboard');
 
   // SPOCs: their own company. Admins: the company chosen on the Corporate overview.

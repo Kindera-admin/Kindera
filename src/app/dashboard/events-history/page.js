@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getOrgEventsHistory } from '@/app/actions';
 import CorporateEventsHistoryClient from './CorporateEventsHistoryClient';
 
 export default async function CorporateEventsHistoryPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   
   if (user.role !== 'org_spoc' && user.role !== 'org_member') {
     redirect('/dashboard');

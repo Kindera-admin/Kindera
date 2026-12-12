@@ -1,5 +1,6 @@
 import { jwtVerify, SignJWT } from 'jose';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import connectDB from './db';
 import User from '@/models/User';
 
@@ -71,6 +72,15 @@ export async function getCurrentUser() {
   } catch (error) {
     return null;
   }
+}
+
+// Send a page's visitor to log in. A visitor who still carries an auth cookie here
+// has a session the database no longer backs (account deleted, database reset):
+// /login?session=expired lets the middleware clear that cookie. Without it, the
+// middleware would see the cookie on /login and bounce them straight back.
+export async function redirectToLogin() {
+  const cookieStore = await cookies();
+  redirect(cookieStore.get('auth-token') ? '/login?session=expired' : '/login');
 }
 
 export function isAdmin(user) {

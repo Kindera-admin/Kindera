@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import SubmitForm from './SubmitForm';
 
 import { FORM_WIDTH } from '@/components/PageHeader';
@@ -7,7 +6,7 @@ export default async function SubmitReportPage() {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
 
   // Convert user to a plain object

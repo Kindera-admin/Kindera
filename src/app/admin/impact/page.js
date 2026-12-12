@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getAdminImpactStats } from '@/app/actions';
 import ImpactDashboardClient from './ImpactDashboardClient';
 
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminImpactPage({ searchParams }) {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   if (user.role !== 'admin') redirect('/dashboard');
 
   const year = searchParams?.year || new Date().getFullYear();

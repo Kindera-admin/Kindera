@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import HomeButtons from '@/components/HomeButtons';
 import EventHost from '@/components/EventHost';
@@ -14,7 +14,7 @@ export default async function DashboardPage({ searchParams }) {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect('/login');
+    await redirectToLogin();
   }
 
   // If the user was bulk-generated and needs to update their name

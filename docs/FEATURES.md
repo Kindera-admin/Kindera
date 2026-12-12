@@ -174,6 +174,7 @@ We have implemented and successfully deployed 4 significant features to make Kin
 * **Forgot password**: The login page has a **Forgot password?** link ([/forgot-password](/forgot-password)). Entering a username or email sends a reset link to the account's **verified** email; the link opens [/reset-password](/reset-password), works once and expires in 30 minutes. The page always shows the same message, so it does not reveal which accounts exist.
 * **Limits**: 3 emails of each kind per account per hour; pending and rejected accounts can't reset by email.
 * **Setup**: Needs a Resend account, DNS records on kindera.co (GoDaddy) and three env vars. See [docs/EMAIL_SETUP.md](EMAIL_SETUP.md). Without them nothing is sent; in local development the links are printed in the terminal.
+* **Expired sessions**: If an account is deleted while someone is still signed in to it, their next page load takes them to the login form and clears the old sign-in, instead of looping between pages on a blank screen. Pages send visitors to login with `redirectToLogin()` from `src/lib/auth.js`; the middleware clears the cookie on `/login?session=expired`.
 
 ---
 

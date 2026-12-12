@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getEvents } from '@/app/actions';
 import AttendanceIndexClient from './AttendanceIndexClient';
 import connectDB from '@/lib/db';
@@ -7,7 +7,7 @@ import User from '@/models/User';
 
 export default async function AttendanceIndexPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) await redirectToLogin();
   if (user.role !== 'admin' && user.role !== 'org_spoc') redirect('/dashboard');
 
   await connectDB();
