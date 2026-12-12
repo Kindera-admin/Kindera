@@ -13,13 +13,15 @@ export default function ForgotPasswordPage() {
   const [identifier, setIdentifier] = useState('');
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   const onSubmit = async (e) => {
     e.preventDefault();
     if (!identifier.trim()) return;
     setSending(true);
     const res = await requestPasswordReset(identifier);
-    setMessage(res.message);
+    if (res.success) { setError(''); setMessage(res.message); }
+    else setError(res.message);
     setSending(false);
   };
 
@@ -51,6 +53,9 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={onSubmit}>
             <CardContent className="space-y-2 px-4 sm:px-6">
+              {error && (
+                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
+              )}
               <Label htmlFor="identifier">Username or email</Label>
               <Input
                 id="identifier"

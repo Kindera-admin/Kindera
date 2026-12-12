@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const sent = [];
 vi.mock('@/lib/mailer', async (orig) => {
@@ -160,5 +160,40 @@ describe('password reset', () => {
     await actAs(u);
     await sendVerificationEmail();
     expect(await resetPassword(tokenFrom(sent[0]), 'brand-new-pass', 'brand-new-pass')).toEqual(LINK_INVALID);
+  });
+});
+
+describe('email not set up on the live site', () => {
+  const NOT_SET_UP = { success: false, message: "Email isn't set up on this site yet. Please contact the Kindera team." };
+  let saved;
+  beforeEach(() => {
+    saved = { key: process.env.RESEND_API_KEY, env: process.env.NODE_ENV };
+    delete process.env.RESEND_API_KEY;
+    vi.stubEnv('NODE_ENV', 'production');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    if (saved.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = saved.key;
+  });
+
+  it('says so instead of claiming a verification link was sent', async () => {
+    const u = await makeUser('volunteer', { email: 'v@example.com' });
+    await actAs(u);
+    expect(await sendVerificationEmail()).toEqual(NOT_SET_UP);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('says so on Forgot password for every account, so it reveals nothing about which exist', async () => {
+    await verifiedUser({ username: 'real' });
+    for (const id of ['real', 'nobody']) expect(await requestPasswordReset(id)).toEqual(NOT_SET_UP);
+    expect(sent).toHaveLength(0);
+    expect(await AuthToken.countDocuments()).toBe(0);
+  });
+
+  it('still works with a key set', async () => {
+    process.env.RESEND_API_KEY = 're_test';
+    await verifiedUser({ username: 'real' });
+    expect(await requestPasswordReset('real')).toEqual({ success: true, message: GENERIC });
+    expect(sent).toHaveLength(1);
   });
 });

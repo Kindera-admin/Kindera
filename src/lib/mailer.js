@@ -7,6 +7,12 @@
 //                     it is reported as not sent.
 //   EMAIL_FROM      — e.g. "Kindera <no-reply@kindera.co>" (the domain must be verified in Resend).
 
+// False only on the live site with no RESEND_API_KEY: nothing can be sent.
+// Outside production, unsent messages are printed to the console instead, so the flows still work.
+export function emailConfigured() {
+  return Boolean(process.env.RESEND_API_KEY) || process.env.NODE_ENV !== 'production';
+}
+
 export async function sendEmail({ to, subject, html, text }) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM || 'Kindera <no-reply@kindera.co>';

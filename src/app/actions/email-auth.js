@@ -5,7 +5,7 @@ import connectDB from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import User from '@/models/User';
 import AuthToken from '@/models/AuthToken';
-import { sendEmail, appUrl, actionEmail } from '@/lib/mailer';
+import { sendEmail, appUrl, actionEmail, emailConfigured } from '@/lib/mailer';
 import { normalizeEmail, EMAIL_COLLATION } from '@/lib/email';
 
 const HOUR = 60 * 60 * 1000;
@@ -19,6 +19,8 @@ const RESET_REQUESTED = {
   success: true,
   message: "If that account has a verified email, we've sent a link to reset the password. It expires in 30 minutes.",
 };
+// Checked before any account lookup, so it says nothing about which accounts exist.
+const EMAIL_NOT_SET_UP = { success: false, message: "Email isn't set up on this site yet. Please contact the Kindera team." };
 const LINK_INVALID = { success: false, message: 'This link is invalid or has expired. Please request a new one.' };
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
@@ -53,6 +55,7 @@ export async function sendVerificationEmail() {
     if (!user) return { success: false, message: 'Not authenticated' };
     if (!user.email) return { success: false, message: 'Add an email first.' };
     if (user.emailVerifiedAt) return { success: true, message: 'Your email is already verified.' };
+    if (!emailConfigured()) return EMAIL_NOT_SET_UP;
 
     await connectDB();
     if (await recentSends(user._id, 'verify_email') >= SENDS_PER_HOUR) {
@@ -101,6 +104,7 @@ export async function verifyEmail(token) {
 // "Forgot password": by username or email. Always answers the same way.
 export async function requestPasswordReset(identifier) {
   try {
+    if (!emailConfigured()) return EMAIL_NOT_SET_UP;
     if (typeof identifier !== 'string' || !identifier.trim() || identifier.length > 254) return RESET_REQUESTED;
     const value = identifier.trim().toLowerCase();
 
