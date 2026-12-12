@@ -31,6 +31,16 @@ async function requireStaff() {
   return { caller };
 }
 
+// Adding, renaming, archiving and restoring companies (and setting any company's
+// logo) is for Kindera admins only. Employees may still read the list.
+async function requireAdmin() {
+  await connectDB();
+  const caller = await getCurrentUser();
+  if (!caller) return { error: 'Not authenticated' };
+  if (caller.role !== 'admin') return { error: 'Only Kindera admins can manage companies' };
+  return { caller };
+}
+
 function revalidateCompanies() {
   revalidatePath('/admin/companies');
   revalidatePath('/admin/corporate');
@@ -69,7 +79,7 @@ export async function listCompanies({ includeArchived = false } = {}) {
 
 export async function createCompany(name) {
   try {
-    const { caller, error } = await requireStaff();
+    const { caller, error } = await requireAdmin();
     if (error) return { success: false, message: error };
     const clean = String(name ?? '').trim();
     if (clean.length < 2) return { success: false, message: 'Company name must be at least 2 characters' };
@@ -87,7 +97,7 @@ export async function createCompany(name) {
 
 export async function renameCompany(id, name) {
   try {
-    const { error } = await requireStaff();
+    const { error } = await requireAdmin();
     if (error) return { success: false, message: error };
     if (!isValidObjectId(id)) return { success: false, message: 'Company not found' };
     const clean = String(name ?? '').trim();
@@ -108,7 +118,7 @@ export async function renameCompany(id, name) {
 
 async function setStatus(id, status) {
   try {
-    const { error } = await requireStaff();
+    const { error } = await requireAdmin();
     if (error) return { success: false, message: error };
     if (!isValidObjectId(id)) return { success: false, message: 'Company not found' };
     const res = await Company.updateOne({ _id: id }, { $set: { status } });
@@ -129,14 +139,14 @@ export async function restoreCompany(id) {
   return setStatus(id, 'active');
 }
 
-// Staff may set any company's logo (pass companyId). A SPOC may set only their own company's.
+// Admins may set any company's logo (pass companyId). A SPOC may set only their own company's.
 export async function updateCompanyLogo(url, companyId = null) {
   try {
     await connectDB();
     const caller = await getCurrentUser();
     if (!caller) return { success: false, message: 'Not authenticated' };
     let target;
-    if (isStaff(caller)) {
+    if (caller.role === 'admin') {
       target = companyId;
       if (!target || !isValidObjectId(target)) return { success: false, message: 'Company is required' };
     } else if (caller.role === 'org_spoc' && caller.companyId) {

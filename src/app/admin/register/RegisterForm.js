@@ -226,7 +226,9 @@ export default function RegisterForm({ userRole, companies = [] }) {
               {errors.companyId && <p className="text-sm text-red-500">{errors.companyId.message}</p>}
               {companies.length === 0 && (
                 <p className="text-xs text-gray-500">
-                  Add the company on the <a href="/admin/companies" className="underline">Companies</a> page first.
+                  {userRole === 'admin'
+                    ? <>Add the company on the <a href="/admin/companies" className="underline">Companies</a> page first.</>
+                    : 'Only a Kindera admin can add companies. Ask an admin to add it first.'}
                 </p>
               )}
             </div>

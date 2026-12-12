@@ -8,12 +8,37 @@ import {
 } from '@/app/actions/companies';
 
 describe('company admin actions', () => {
-  it('lets admins and staff create companies', async () => {
+  it('lets admins create companies', async () => {
     const w = await makeWorld();
     await actAs(w.admin);
     expect((await createCompany('Gamma')).success).toBe(true);
+  });
+
+  // Company management is admin-only: Kindera employees may read the list (the
+  // NGO Partners page needs it) but not add, rename, archive, restore or rebrand.
+  it('refuses every company change to employees, leaving companies untouched', async () => {
+    const w = await makeWorld();
+    const id = String(w.companyA._id);
     await actAs(w.employee);
-    expect((await createCompany('Delta')).success).toBe(true);
+    expect((await createCompany('Delta')).success).toBe(false);
+    expect(await Company.countDocuments({ nameKey: 'delta' })).toBe(0);
+    expect((await renameCompany(id, 'Renamed')).success).toBe(false);
+    expect((await archiveCompany(id)).success).toBe(false);
+    expect((await updateCompanyLogo('https://x/e.png', id)).success).toBe(false);
+    let company = await Company.findById(id);
+    expect([company.name, company.status, company.logoUrl]).toEqual(['Acme', 'active', '']);
+    await Company.updateOne({ _id: id }, { $set: { status: 'archived' } });
+    expect((await restoreCompany(id)).success).toBe(false);
+    company = await Company.findById(id);
+    expect(company.status).toBe('archived');
+  });
+
+  it('still lets employees read the company list', async () => {
+    const w = await makeWorld();
+    await actAs(w.employee);
+    const res = await listCompanies();
+    expect(res.success).toBe(true);
+    expect(res.companies.map((c) => c.name)).toEqual(expect.arrayContaining(['Acme', 'Beta']));
   });
 
   it('refuses SPOCs, employees, volunteers, NGOs and logged-out callers', async () => {
@@ -75,7 +100,7 @@ describe('company admin actions', () => {
     expect((await Company.findById(id)).status).toBe('active');
   });
 
-  it("lets a SPOC set their own company's logo, and staff set any", async () => {
+  it("lets a SPOC set their own company's logo, and admins set any", async () => {
     const w = await makeWorld();
     await actAs(w.spocA2);
     expect((await updateCompanyLogo('https://x/a.png')).success).toBe(true);
@@ -105,10 +130,10 @@ describe('company admin actions', () => {
     expect(companies.find((c) => c.name === 'Beta').volunteerHours).toBe(0);
   });
 
-  it('refuses rename, archive and restore to everyone except staff, leaving the company unchanged', async () => {
+  it('refuses rename, archive and restore to everyone except admins, leaving the company unchanged', async () => {
     const w = await makeWorld();
     const id = String(w.companyA._id);
-    for (const who of [w.spocA, w.memberA, w.volunteer, w.ngo, null]) {
+    for (const who of [w.employee, w.spocA, w.memberA, w.volunteer, w.ngo, null]) {
       await actAs(who);
       expect((await renameCompany(id, 'Hijacked')).success).toBe(false);
       expect((await archiveCompany(id)).success).toBe(false);
@@ -117,7 +142,7 @@ describe('company admin actions', () => {
       expect(afterArchive.status).toBe('active');
     }
     await Company.updateOne({ _id: id }, { $set: { status: 'archived' } });
-    for (const who of [w.spocA, w.memberA, w.volunteer, w.ngo, null]) {
+    for (const who of [w.employee, w.spocA, w.memberA, w.volunteer, w.ngo, null]) {
       await actAs(who);
       expect((await restoreCompany(id)).success).toBe(false);
       expect((await Company.findById(id)).status).toBe('archived');

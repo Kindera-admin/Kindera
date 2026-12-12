@@ -68,8 +68,9 @@ const Navbar = () => {
   const navLinks = [];
   if (isAdmin() || user?.role === 'employee') {
     navLinks.push({ label: 'Dashboard', href: '/admin', icon: LayoutDashboard, startsWith: true });
-    navLinks.push({ label: 'Companies', href: '/admin/companies', icon: Briefcase });
     if (isAdmin()) {
+      // Company management is admin-only.
+      navLinks.push({ label: 'Companies', href: '/admin/companies', icon: Briefcase });
       navLinks.push({ label: 'Events', href: '/admin/events', icon: CalendarDays });
       navLinks.push({ label: 'Corporate', href: '/admin/corporate', icon: Building2 });
       navLinks.push({ label: 'Users', href: '/admin/users', icon: Users });

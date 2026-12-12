@@ -8,7 +8,9 @@ export const metadata = { title: 'Companies · Kindera' };
 export default async function CompaniesPage() {
   const user = await getCurrentUser();
   if (!user) await redirectToLogin();
-  if (user.role !== 'admin' && user.role !== 'employee') redirect('/dashboard');
+  // Company management is admin-only; employees go back to their dashboard.
+  if (user.role === 'employee') redirect('/admin');
+  if (user.role !== 'admin') redirect('/dashboard');
 
   const { companies = [] } = await listCompanies({ includeArchived: true });
   return (

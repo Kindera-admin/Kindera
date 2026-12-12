@@ -15,8 +15,8 @@ export default function CompanyCheckboxList({ legend, hint, options, selected, o
       {hint && <p className="text-xs text-gray-500">{hint}</p>}
       {options.length === 0 ? (
         <p className="rounded-md border bg-white px-3 py-3 text-sm text-gray-500">
-          No companies yet. Add one on the{' '}
-          <Link href="/admin/companies" className="text-blue-600 underline">Companies page</Link>.
+          No companies yet. A Kindera admin can add them on the{' '}
+          <Link href="/admin/companies" className="text-brand underline underline-offset-4">Companies page</Link>.
         </p>
       ) : (
         <div className="max-h-48 overflow-y-auto rounded-md border bg-white">
