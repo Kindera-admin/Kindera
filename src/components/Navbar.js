@@ -118,9 +118,9 @@ const Navbar = () => {
           <div className="absolute top-0 left-0 h-[2px] bg-emerald-500 animate-pulse w-full" />
         )}
 
-        <nav className="max-w-[1200px] mx-auto px-5 h-[60px] flex items-center justify-between">
+        <nav className="max-w-[1200px] mx-auto px-5 h-[60px] flex items-center justify-between gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex shrink-0 items-center">
             <Image
               src="/kindera-logo.png"
               alt="Kindera"
@@ -131,7 +131,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex min-w-0 items-center gap-0.5 xl:gap-1">
             {navLinks.map((link) => {
               const isActive = link.startsWith
                 ? pathname.startsWith(link.href)
@@ -140,7 +140,7 @@ const Navbar = () => {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-150 ${
+                  className={`relative shrink-0 whitespace-nowrap px-2.5 xl:px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-150 ${
                     isActive
                       ? 'bg-brand/8 text-brand'
                       : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
@@ -163,31 +163,36 @@ const Navbar = () => {
           </div>
 
           {/* Right: User info + Logout */}
-          <div className="hidden md:flex items-center gap-3">
-            <div className="text-right">
-              <p className="text-[13px] font-semibold text-gray-900 leading-none">{user?.name}</p>
-              <p className="text-xs text-gray-500 capitalize mt-0.5">{user?.role?.replace(/_/g, ' ')}</p>
+          {/* Below xl the name block is hidden and Settings/Logout show as icons, so the links never collide. */}
+          <div className="hidden lg:flex shrink-0 items-center gap-1 xl:gap-3">
+            <div className="hidden xl:block max-w-[10rem] text-right" title={user?.name}>
+              <p className="truncate text-[13px] font-semibold text-gray-900 leading-none">{user?.name}</p>
+              <p className="truncate text-xs text-gray-500 capitalize mt-0.5">{user?.role?.replace(/_/g, ' ')}</p>
             </div>
             <div className="w-[1px] h-5 bg-gray-200 mx-1" />
             <Link
               href="/settings"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all"
+              aria-label="Settings"
+              title="Settings"
+              className="flex items-center gap-1.5 whitespace-nowrap px-2.5 xl:px-3 py-1.5 rounded-lg text-[13px] font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all"
             >
-              <Settings className="w-4 h-4" />
-              Settings
+              <Settings className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden xl:inline">Settings</span>
             </Link>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all"
+              aria-label="Logout"
+              title="Logout"
+              className="flex items-center gap-1.5 whitespace-nowrap px-2.5 xl:px-3 py-1.5 rounded-lg text-[13px] font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all"
             >
-              <LogOut className="w-4 h-4" />
-              Logout
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden xl:inline">Logout</span>
             </button>
           </div>
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg hover:bg-gray-100 transition-colors relative"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg hover:bg-gray-100 transition-colors relative"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-expanded={isMenuOpen}
             aria-controls="app-mobile-menu"

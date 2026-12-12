@@ -84,7 +84,7 @@ const cards = [
     description: 'Add or remove NGO partners displayed to platform users.',
     icon: Building2,
     href: '/admin/ngo-partners',
-    accent: '#8b5cf6',
+    accent: '#0e7490',
     gradient: CATEGORY_STRIPS.cyan,
     lightBg: '#faf5ff',
   },
