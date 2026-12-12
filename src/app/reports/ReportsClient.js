@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 export default function ReportsClient({ reports, initialMonth, isAdmin }) {
   const router = useRouter();
   const [selectedMonth, setSelectedMonth] = useState(initialMonth);
@@ -17,9 +18,9 @@ export default function ReportsClient({ reports, initialMonth, isAdmin }) {
   };
   
   return (
-    <div className="w-full">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-        <h1 className="text-2xl font-bold">Reports</h1>
+    <div className={PAGE_WIDTH}>
+      <div className={PAGE_HEADER_ROW}>
+        <PageTitle title="Reports" />
         
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="w-full sm:w-auto">
@@ -81,7 +82,7 @@ export default function ReportsClient({ reports, initialMonth, isAdmin }) {
                     <p className="text-sm text-gray-500">Events Conducted</p>
                     <p className="text-xl sm:text-2xl font-bold">{report.eventsConducted}</p>
                   </div>
-                  <div className="bg-purple-50 p-4 rounded-md">
+                  <div className="bg-indigo-50 p-4 rounded-md">
                     <p className="text-sm text-gray-500">Funds Utilized</p>
                     <p className="text-xl sm:text-2xl font-bold">{formatCurrency(report.fundsUtilized)}</p>
                   </div>

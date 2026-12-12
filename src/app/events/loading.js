@@ -2,7 +2,7 @@ import { SkeletonCard } from '@/components/SkeletonPulse';
 
 export default function EventsLoading() {
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="mx-auto w-full max-w-6xl">
       <div className="flex justify-between items-center mb-6">
         <div className="h-7 w-36 bg-gray-200 animate-pulse rounded" />
         <div className="h-9 w-32 bg-gray-200 animate-pulse rounded-md" />

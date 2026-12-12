@@ -13,6 +13,7 @@ import { updateProfileName, updatePassword, updateEmail } from '@/app/actions';
 import { sendVerificationEmail } from '@/app/actions/email-auth';
 import { updateCompanyLogo } from '@/app/actions/companies';
 
+import PageHeader, { FORM_WIDTH } from '@/components/PageHeader';
 export default function SettingsClient({ user, companyLogo = '' }) {
   const router = useRouter();
   
@@ -161,13 +162,10 @@ export default function SettingsClient({ user, companyLogo = '' }) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Settings</h1>
-        <p className="text-gray-500">Manage your profile and security preferences.</p>
-      </div>
+    <div className={`${FORM_WIDTH} space-y-6`}>
+      <PageHeader title="Settings" description="Manage your profile and security preferences." className="mb-2" />
 
-      <div className="max-w-2xl">
+      <div>
         {/* Profile Settings */}
         <Card className="shadow-sm">
           <CardHeader>

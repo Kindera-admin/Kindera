@@ -10,6 +10,8 @@ import { toast } from 'sonner';
 import ConfirmModal from '@/components/ConfirmModal';
 import EventHost from '@/components/EventHost';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
+import StatusBadge from '@/components/StatusBadge';
 export default function EventsClient({ events: initialEvents, userRole, currentUserId, approvedEventIds = [], pendingEventIds = [] }) {
   const [events, setEvents] = useState(initialEvents);
   const [confirmDelete, setConfirmDelete] = useState(null);
@@ -52,30 +54,18 @@ export default function EventsClient({ events: initialEvents, userRole, currentU
     });
   };
   
-  const getLifecycleBadge = (lifecycle) => {
-    const badges = {
-      upcoming: 'bg-blue-100 text-blue-800',
-      live: 'bg-green-100 text-green-800',
-      ended: 'bg-gray-100 text-gray-800'
-    };
-    
-    return (
-      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${badges[lifecycle] || badges.upcoming}`}>
-        {lifecycle.charAt(0).toUpperCase() + lifecycle.slice(1)}
-      </span>
-    );
-  };
+  const getLifecycleBadge = (lifecycle) => <StatusBadge status={lifecycle || 'upcoming'} />;
   
   return (
-    <div className="w-full max-w-6xl mx-auto">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold">Events</h1>
-        {canCreateEvent && (
+    <div className={PAGE_WIDTH}>
+      <PageHeader
+        title="Events"
+        actions={canCreateEvent && (
           <Button onClick={() => window.location.href = '/events/create'}>
             Create Event
           </Button>
         )}
-      </div>
+      />
       
       {events.length === 0 ? (
         <Card>

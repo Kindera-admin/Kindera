@@ -5,6 +5,7 @@ import HomeButtons from '@/components/HomeButtons';
 import EventHost from '@/components/EventHost';
 import { getEvents } from '@/app/actions';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 export default async function UserHome() {
   const user = await getCurrentUser();
   
@@ -20,10 +21,8 @@ export default async function UserHome() {
   const isOrgUser = user.role === 'org_spoc' || user.role === 'org_member';
   
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center px-4">
-        Kindera Dashboard
-      </h1>
+    <div className={PAGE_WIDTH}>
+      <PageHeader title="Kindera Dashboard" />
       
       {/* Events Section for Organization Users */}
       {isOrgUser && events.length > 0 && (

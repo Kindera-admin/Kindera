@@ -2,7 +2,7 @@ import { SkeletonTable } from '@/components/SkeletonPulse';
 
 export default function ReportsLoading() {
   return (
-    <div className="w-full max-w-5xl mx-auto">
+    <div className="mx-auto w-full max-w-6xl">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div className="h-7 w-36 bg-gray-200 animate-pulse rounded" />

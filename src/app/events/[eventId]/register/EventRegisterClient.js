@@ -13,6 +13,7 @@ import { registerForEvent, registerForEventLoggedIn } from '@/app/actions';
 import { Loader2, Calendar, MapPin, Users, Info, Upload, UserCheck, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
+import { Badge } from '@/components/ui/badge';
 export default function EventRegisterClient({ event, currentUser, registeredCount = 0, spocCount = 0, spocRegistered = false, companyName }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -161,13 +162,9 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
                   </div>
                   <div className="pl-6">
                     {isFull ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-                        Event Full
-                      </span>
+                      <Badge tone="danger">Event Full</Badge>
                     ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
-                        {spotsLeft} spot{spotsLeft !== 1 ? 's' : ''} remaining
-                      </span>
+                      <Badge tone="success">{spotsLeft} spot{spotsLeft !== 1 ? 's' : ''} remaining</Badge>
                     )}
                   </div>
                 </div>

@@ -20,7 +20,7 @@ const ROLE_LABEL = {
 
 const ROLE_COLORS = {
   admin: { bg: 'bg-brand', text: 'text-brand', light: 'bg-brand-tint' },
-  ngo: { bg: 'bg-purple-600', text: 'text-purple-600', light: 'bg-purple-50' },
+  ngo: { bg: 'bg-indigo-600', text: 'text-indigo-700', light: 'bg-indigo-50' },
   org_spoc: { bg: 'bg-blue-600', text: 'text-blue-600', light: 'bg-blue-50' },
   employee: { bg: 'bg-orange-500', text: 'text-orange-500', light: 'bg-orange-50' },
   org_member: { bg: 'bg-teal-600', text: 'text-teal-600', light: 'bg-teal-50' },

@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { createEvent } from '@/app/actions';
 import { ImageIcon, Upload, X } from 'lucide-react';
 
+import PageHeader, { FORM_WIDTH } from '@/components/PageHeader';
 // companyChoices: companies an NGO linked to a company card may create events for.
 // Empty for everyone else, and the form is unchanged for them.
 export default function CreateEventForm({ companyChoices = [] }) {
@@ -105,8 +106,8 @@ export default function CreateEventForm({ companyChoices = [] }) {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Create New Event</h1>
+    <div className={FORM_WIDTH}>
+      <PageHeader title="Create New Event" />
       
       <Card className="w-full">
         <CardHeader>

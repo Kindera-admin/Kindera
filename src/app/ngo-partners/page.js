@@ -4,6 +4,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { getAllNGOPartners } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 export default async function NGOPartnersPage() {
   const user = await getCurrentUser();
 
@@ -12,13 +13,11 @@ export default async function NGOPartnersPage() {
   const { partners = [] } = await getAllNGOPartners();
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Our NGO Partners</h1>
-        <p className="text-gray-600">
-          Kindera collaborates with these remarkable organizations to create meaningful impact in communities across India.
-        </p>
-      </div>
+    <div className={PAGE_WIDTH}>
+      <PageHeader
+        title="Our NGO Partners"
+        description="Kindera collaborates with these remarkable organizations to create meaningful impact in communities across India."
+      />
 
       {partners.length === 0 ? (
         <div className="text-center py-20 text-gray-500">
@@ -28,21 +27,21 @@ export default async function NGOPartnersPage() {
         <div className="grid gap-6">
           {partners.map((ngo) => (
             <Card key={ngo._id} className="hover:shadow-lg transition-shadow overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 flex flex-col md:flex-row items-center md:items-start gap-6 border-b">
+              <div className="bg-brand-tint p-6 flex flex-col md:flex-row items-center md:items-start gap-6 border-b">
                 {ngo.logoUrl && (
                   <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-white shadow-sm flex items-center justify-center p-2">
                     <img src={cldImage(ngo.logoUrl, 240)} loading="lazy" decoding="async" alt={`${ngo.name} logo`} className="w-full h-full object-contain" />
                   </div>
                 )}
                 <div className="flex-1 text-center md:text-left">
-                  <h2 className="text-2xl font-bold text-blue-900 mb-2">{ngo.name}</h2>
+                  <h2 className="text-2xl font-bold text-brand mb-2">{ngo.name}</h2>
                   {ngo.registeredOffice && (
-                    <p className="text-blue-700 font-medium">
+                    <p className="text-brand-accent font-medium">
                       📍 Registered Office: {ngo.registeredOffice}
                     </p>
                   )}
                   {!ngo.registeredOffice && ngo.location && (
-                    <p className="text-blue-700 font-medium">
+                    <p className="text-brand-accent font-medium">
                       📍 Location: {ngo.location}
                     </p>
                   )}
@@ -57,7 +56,7 @@ export default async function NGOPartnersPage() {
                     <ul className="space-y-2">
                       {ngo.programs.map((program, idx) => (
                         <li key={idx} className="flex items-start">
-                          <span className="text-blue-600 mr-2">•</span>
+                          <span className="text-brand-accent mr-2" aria-hidden="true">•</span>
                           <span className="text-gray-700">{program}</span>
                         </li>
                       ))}
@@ -84,7 +83,7 @@ export default async function NGOPartnersPage() {
                     href={ngo.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline text-sm mt-4 block"
+                    className="text-brand-accent hover:underline underline-offset-4 text-sm mt-4 block"
                   >
                     {ngo.website}
                   </a>
@@ -95,15 +94,15 @@ export default async function NGOPartnersPage() {
         </div>
       )}
 
-      <div className="mt-12 p-6 bg-blue-50 rounded-lg border border-blue-200">
-        <h2 className="text-xl font-bold text-blue-900 mb-3">Want to Volunteer?</h2>
-        <p className="text-blue-800 mb-4">
+      <div className="mt-12 p-6 bg-brand-tint rounded-2xl border border-brand/10">
+        <h2 className="text-xl font-bold text-brand mb-3">Want to Volunteer?</h2>
+        <p className="text-ink-secondary mb-4">
           These NGO partners regularly organize volunteering events. Check out the Events page to find upcoming
           opportunities to make a difference in your community!
         </p>
         <a
           href="/events"
-          className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+          className="inline-block bg-brand text-white px-6 py-3 rounded-lg font-semibold shadow-sm hover:bg-brand-strong transition-colors"
         >
           View Upcoming Events
         </a>
