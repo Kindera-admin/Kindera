@@ -184,6 +184,15 @@ We have implemented and successfully deployed 4 significant features to make Kin
 
 ---
 
+## 🎨 19. One look across the product pages
+* Every signed-in page uses the same header (`PageHeader` / `PageTitle` in `src/components/PageHeader.js`): an Inter title, an optional one-line description and the page's actions on the right. Category labels above titles are gone.
+* Pages share one width (`PAGE_WIDTH`, 6xl); single-column forms such as Create Event and Settings use `FORM_WIDTH` (2xl).
+* Status chips come from one component: `StatusBadge` for approval, event and attendance states, and `Badge` (`src/components/ui/badge.jsx`) with five tones for everything else.
+* Off-palette purple and blue accents were moved onto the brand greens or the data colours, and primary buttons all use the standard brand button.
+* Every route now has a loading skeleton shaped like its page (`PageSkeleton` in `src/components/SkeletonPulse.js`).
+
+---
+
 ## 🚀 Verification
 - [x] Ran `npm run build` locally — **successfully compiled** with no errors.
 - [x] Committed changes locally to main branch.
