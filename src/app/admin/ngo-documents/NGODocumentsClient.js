@@ -9,10 +9,12 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { reviewNGODocument, adminUploadNGODocument } from '@/app/actions';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
 const STATUS_CONFIG = {
-  pending:  { label: 'Pending',  color: 'bg-amber-100 text-amber-700 border-amber-200',  icon: Clock },
-  verified: { label: 'Verified', color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle2 },
-  rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700 border-red-200',        icon: XCircle },
+  pending:  { label: 'Pending',  tone: 'warning', icon: Clock },
+  verified: { label: 'Verified', tone: 'success', icon: CheckCircle2 },
+  rejected: { label: 'Rejected', tone: 'danger',  icon: XCircle },
 };
 
 const CERT_TYPES = [
@@ -25,7 +27,7 @@ const CERT_TYPES = [
 
 const DOC_TYPE_COLORS = {
   '12A':          'bg-blue-50   text-blue-700   border-blue-100',
-  '80G':          'bg-purple-50 text-purple-700 border-purple-100',
+  '80G':          'bg-indigo-50 text-indigo-700 border-indigo-100',
   'FCRA':         'bg-orange-50 text-orange-700 border-orange-100',
   'registration': 'bg-teal-50   text-teal-700   border-teal-100',
   'other':        'bg-gray-50   text-gray-600   border-gray-100',
@@ -154,20 +156,14 @@ export default function NGODocumentsClient({ ngos: initial }) {
   };
 
   return (
-    <div>
-      {/* Header */}
-      <div className="mb-8">
-        <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Admin</p>
-        <h1 className="text-3xl font-bold text-gray-900 mb-1">NGO Documents</h1>
-        <p className="text-gray-500 text-sm">
+    <div className={PAGE_WIDTH}>
+      <PageHeader
+        title="NGO Documents"
+        description={<>
           Review and verify certificates uploaded by NGO representatives.
-          {totalPending > 0 && (
-            <span className="ml-2 bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full">
-              {totalPending} pending review
-            </span>
-          )}
-        </p>
-      </div>
+          {totalPending > 0 && <Badge tone="warning" className="ml-2">{totalPending} pending review</Badge>}
+        </>}
+      />
 
       {ngos.length === 0 && (
         <div className="border border-dashed border-gray-200 rounded-2xl py-20 text-center bg-white">
@@ -216,13 +212,9 @@ export default function NGODocumentsClient({ ngos: initial }) {
                 {/* Right side: badges + actions */}
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {ngo.pendingCount > 0 && (
-                    <span className="bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full">
-                      {ngo.pendingCount} pending
-                    </span>
+                    <Badge tone="warning">{ngo.pendingCount} pending</Badge>
                   )}
-                  <span className="bg-emerald-100 text-emerald-700 text-xs font-semibold px-2 py-0.5 rounded-full">
-                    {ngo.verifiedCount} verified
-                  </span>
+                  <Badge tone="success">{ngo.verifiedCount} verified</Badge>
                   <button
                     onClick={() => toggleUpload(ngo._id)}
                     className="p-1.5 rounded-lg hover:bg-emerald-50 transition-colors text-brand"
@@ -287,10 +279,10 @@ export default function NGODocumentsClient({ ngos: initial }) {
 
                           {/* Status + date */}
                           <div className="flex items-center justify-between">
-                            <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border ${cfg.color}`}>
-                              <StatusIcon className="w-3 h-3" />
+                            <Badge tone={cfg.tone}>
+                              <StatusIcon className="size-3" aria-hidden="true" />
                               {cfg.label}
-                            </span>
+                            </Badge>
                             {doc.uploadedAt && (
                               <span className="text-xs text-gray-500">
                                 {new Date(doc.uploadedAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}

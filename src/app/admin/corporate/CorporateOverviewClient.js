@@ -9,6 +9,7 @@ import { getOrgStats } from '@/app/actions';
 import { toast } from 'sonner';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 const STAT_ICONS = {
   members: Users,
   hours: Clock,
@@ -57,13 +58,8 @@ export default function CorporateOverviewClient({ orgs }) {
   };
 
   return (
-    <div>
-      {/* Header */}
-      <div className="mb-8">
-        <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Admin</p>
-        <h1 className="text-3xl font-bold text-gray-900 mb-1">Corporate Overview</h1>
-        <p className="text-gray-500 text-sm">All registered corporate volunteer organisations and their KPIs.</p>
-      </div>
+    <div className={PAGE_WIDTH}>
+      <PageHeader title="Corporate Overview" description="All registered corporate volunteer organisations and their KPIs." />
 
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
@@ -199,7 +195,7 @@ export default function CorporateOverviewClient({ orgs }) {
               {[
                 { label: 'Volunteered Hours', value: selectedOrgStats.stats.volunteerHours.toLocaleString() + ' hrs', icon: Clock, color: 'text-emerald-700 bg-emerald-50' },
                 { label: 'Employees Joined', value: selectedOrgStats.stats.totalVolunteers, icon: Users, color: 'text-blue-700 bg-blue-50' },
-                { label: 'Events Attended', value: selectedOrgStats.stats.eventsAttended, icon: CalendarDays, color: 'text-purple-700 bg-purple-50' },
+                { label: 'Events Attended', value: selectedOrgStats.stats.eventsAttended, icon: CalendarDays, color: 'text-data-indigo bg-data-indigo/10' },
                 { label: 'NGOs Engaged', value: selectedOrgStats.stats.ngosEngaged, icon: HeartHandshake, color: 'text-rose-700 bg-rose-50' },
                 { label: 'Avg Rating Given', value: selectedOrgStats.stats.avgFeedback ? `${selectedOrgStats.stats.avgFeedback}/5` : '–', icon: Star, color: 'text-amber-500 bg-amber-50/50' },
               ].map((m, idx) => {

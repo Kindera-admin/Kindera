@@ -3,6 +3,8 @@ import { X, Calendar, Clock, MapPin, Users, Building2, User, Loader2, Star, Targ
 import { getAdminEventDetails } from '@/app/actions';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 
+import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/StatusBadge';
 export default function EventDetailsModal({ eventId, onClose }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -75,17 +77,11 @@ export default function EventDetailsModal({ eventId, onClose }) {
                 <div>
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">{data.event.title}</h3>
                   <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                      {data.event.status.toUpperCase()}
-                    </span>
+                    <StatusBadge status={data.event.status} />
                     {data.event.companyName ? (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                        {data.event.companyName}
-                      </span>
+                      <Badge tone="success">{data.event.companyName}</Badge>
                     ) : (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                        Global Event
-                      </span>
+                      <Badge tone="info">Global Event</Badge>
                     )}
                   </div>
                   <p className="text-gray-600 text-sm whitespace-pre-wrap">{data.event.description}</p>
@@ -108,7 +104,7 @@ export default function EventDetailsModal({ eventId, onClose }) {
                     <div className="pt-3 border-t border-gray-200 mt-3">
                       <p className="text-xs text-gray-500 uppercase tracking-wider mb-2 font-semibold">Created By</p>
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs">
+                        <div className="w-8 h-8 rounded-full bg-brand-tint text-brand flex items-center justify-center font-bold text-xs">
                           {data.event.createdBy.name.charAt(0)}
                         </div>
                         <div>
@@ -170,7 +166,7 @@ export default function EventDetailsModal({ eventId, onClose }) {
                                   <Star className="w-3.5 h-3.5 fill-amber-500" /> {p.feedbackScore}/5
                                 </div>
                               ) : (
-                                <span className="text-gray-300 text-xs">-</span>
+                                <span className="text-gray-500 text-xs" aria-label="Not recorded">-</span>
                               )}
                             </td>
                           </tr>

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, BarChart3, TrendingUp, Users, Award, Building, Download } from 'lucide-react';
 import Link from 'next/link';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 export default function ImpactDashboardClient({ stats, selectedYear }) {
   const router = useRouter();
 
@@ -34,17 +35,13 @@ export default function ImpactDashboardClient({ stats, selectedYear }) {
   const maxHours = Math.max(...topOrgs.map(o => o.hours), 1);
 
   return (
-    <div className="min-h-screen bg-paper pb-24 font-sans text-gray-900">
-      {/* Header */}
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className={`${PAGE_WIDTH} pb-24 text-gray-900`}>
+      <div className={PAGE_HEADER_ROW}>
         <div className="flex items-center gap-4">
           <Link href="/admin" className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 bg-white transition-all shadow-sm">
             <ChevronLeft className="w-5 h-5 text-gray-500" />
           </Link>
-          <div>
-            <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Corporate Social Responsibility</p>
-            <h1 className="text-3xl font-bold text-gray-900">CSR Impact Analytics</h1>
-          </div>
+          <PageTitle title="CSR Impact Analytics" />
         </div>
         <div className="flex items-center gap-4">
           <select 
@@ -69,7 +66,7 @@ export default function ImpactDashboardClient({ stats, selectedYear }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         {[
           { label: 'Volunteered Hours', value: totalHours.toLocaleString() + ' hrs', icon: TrendingUp, desc: 'Log-verified CSR service', color: 'text-emerald-700 bg-emerald-50 border-emerald-100' },
-          { label: 'NGO Partnerships', value: totalNGOs, icon: Award, desc: 'Active verified NGOs', color: 'text-purple-700 bg-purple-50 border-purple-100' },
+          { label: 'NGO Partnerships', value: totalNGOs, icon: Award, desc: 'Active verified NGOs', color: 'text-data-indigo bg-data-indigo/10 border-data-indigo/20' },
           { label: 'Corporate Partners', value: totalOrgs, icon: Building, desc: 'Engaged organizations', color: 'text-amber-700 bg-amber-50 border-amber-100' },
         ].map((k, i) => {
           const Icon = k.icon;

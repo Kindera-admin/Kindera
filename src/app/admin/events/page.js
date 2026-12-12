@@ -12,8 +12,6 @@ export default async function AdminEventsPage() {
   const { events = [] } = await getEvents({ includeEnded: true });
 
   return (
-    <div className="p-6">
-      <EventsClient events={events} userRole="admin" />
-    </div>
+    <EventsClient events={events} userRole="admin" />
   );
 }

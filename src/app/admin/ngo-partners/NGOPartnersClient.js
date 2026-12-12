@@ -13,6 +13,7 @@ import CompanyCheckboxList from './CompanyCheckboxList';
 import CredentialsDialog from './CredentialsDialog';
 import ImportPanel from './ImportPanel';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 const EMPTY_FORM = { name: '', description: '', focusAreas: '', programs: '', impact: '', registeredOffice: '', location: '', website: '' };
 
 export default function NGOPartnersClient({ initialPartners, companies = [] }) {
@@ -201,13 +202,10 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className={PAGE_WIDTH}>
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Manage NGO Partners</h1>
-          <p className="text-gray-500 text-sm mt-1">{partners.length} partner{partners.length !== 1 ? 's' : ''}</p>
-        </div>
+      <div className={PAGE_HEADER_ROW}>
+        <PageTitle title="Manage NGO Partners" description={`${partners.length} partner${partners.length !== 1 ? 's' : ''}`} />
         <div className="flex flex-wrap gap-2">
           <Button onClick={toggleImport} variant={showImport ? 'secondary' : 'outline'} className="hit-target h-11" aria-expanded={showImport}>
             <FileSpreadsheet className="w-4 h-4 mr-2" aria-hidden="true" />Import from Excel

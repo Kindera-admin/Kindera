@@ -9,6 +9,7 @@ import { addImpactPhoto, deleteImpactPhoto } from '@/app/actions';
 import Image from 'next/image';
 import ConfirmModal from '@/components/ConfirmModal';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 export default function ImpactPhotosClient({ initialPhotos }) {
   const [photos, setPhotos] = useState(initialPhotos || []);
   const [isUploading, setIsUploading] = useState(false);
@@ -82,12 +83,9 @@ export default function ImpactPhotosClient({ initialPhotos }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-end mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Manage Impact Photos</h1>
-          <p className="text-gray-500">Add or remove photos from the homepage impact gallery.</p>
-        </div>
+    <div className={`${PAGE_WIDTH} space-y-6`}>
+      <div className={PAGE_HEADER_ROW}>
+        <PageTitle title="Manage Impact Photos" description="Add or remove photos from the homepage impact gallery." />
         <div>
           <input
             type="file"

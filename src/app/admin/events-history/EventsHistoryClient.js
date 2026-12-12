@@ -27,6 +27,8 @@ import { toast } from 'sonner';
 import ConfirmModal from '@/components/ConfirmModal';
 import EventDetailsModal from './EventDetailsModal';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
 export default function EventsHistoryClient({ history: initialHistory, userRole }) {
   const router = useRouter();
   const [history, setHistory] = useState(initialHistory);
@@ -86,7 +88,7 @@ export default function EventsHistoryClient({ history: initialHistory, userRole 
   const totalHours = filtered.reduce((s, item) => s + (item.hoursLogged || 0), 0);
 
   return (
-    <div>
+    <div className={PAGE_WIDTH}>
       {/* Breadcrumb & Header */}
       <div className="mb-8">
         <button 
@@ -98,13 +100,7 @@ export default function EventsHistoryClient({ history: initialHistory, userRole 
         </button>
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Admin Panel</p>
-            <h1 className="text-3xl font-bold text-gray-900 mb-1 font-serif">All Events History</h1>
-            <p className="text-gray-500 text-sm">
-              Complete analytics and historical overview of all global and internal corporate events.
-            </p>
-          </div>
+          <PageTitle title="All Events History" description="Complete analytics and historical overview of all global and internal corporate events." />
         </div>
       </div>
 
@@ -113,7 +109,7 @@ export default function EventsHistoryClient({ history: initialHistory, userRole 
         {[
           { label: 'Total Events', value: totalEvents, icon: Calendar, color: 'text-emerald-700 bg-emerald-50' },
           { label: 'Volunteers Registered', value: totalJoined.toLocaleString(), icon: Users, color: 'text-blue-700 bg-blue-50' },
-          { label: 'Attendance Marked', value: totalAttended.toLocaleString(), icon: Award, color: 'text-purple-700 bg-purple-50' },
+          { label: 'Attendance Marked', value: totalAttended.toLocaleString(), icon: Award, color: 'text-data-indigo bg-data-indigo/10' },
           { label: 'Volunteer Hours', value: totalHours.toLocaleString() + 'h', icon: Clock, color: 'text-amber-700 bg-amber-50' },
         ].map((card, idx) => {
           const Icon = card.icon;
@@ -247,15 +243,15 @@ export default function EventsHistoryClient({ history: initialHistory, userRole 
 
                     <td className="px-6 py-4">
                       {item.companyName ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                          <Building2 className="w-3 h-3" />
+                        <Badge tone="success">
+                          <Building2 className="size-3" aria-hidden="true" />
                           {item.companyName}
-                        </span>
+                        </Badge>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                          <Globe className="w-3 h-3" />
+                        <Badge tone="info">
+                          <Globe className="size-3" aria-hidden="true" />
                           Global Event
-                        </span>
+                        </Badge>
                       )}
                     </td>
 

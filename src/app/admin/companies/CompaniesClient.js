@@ -12,6 +12,7 @@ import {
   createCompany, renameCompany, archiveCompany, restoreCompany, updateCompanyLogo,
 } from '@/app/actions/companies';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 export default function CompaniesClient({ companies }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -74,12 +75,9 @@ export default function CompaniesClient({ companies }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Companies</h1>
-          <p className="mt-1 text-sm text-gray-600">Corporate clients. SPOCs and employees are attached to one of these.</p>
-        </div>
+    <div className={`${PAGE_WIDTH} space-y-6`}>
+      <div className={PAGE_HEADER_ROW}>
+        <PageTitle title="Companies" description="Corporate clients. SPOCs and employees are attached to one of these." />
         <label className="inline-flex items-center gap-2 text-sm text-gray-600">
           <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="h-4 w-4 accent-[var(--brand)]" />
           Show archived

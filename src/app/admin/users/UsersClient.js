@@ -12,17 +12,20 @@ import { Trash2, X } from 'lucide-react';
 import ConfirmModal from '@/components/ConfirmModal';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 
-function CertRow({ label, has, reg, color }) {
+import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
+import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/StatusBadge';
+function CertRow({ label, has, reg }) {
   return (
     <div className="flex items-center justify-between py-2 border-b last:border-0">
       <span className="text-sm font-medium text-gray-600">{label}</span>
       {has ? (
         <div className="text-right">
-          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 ${color}`}>Yes</span>
+          <Badge tone="success">Yes</Badge>
           {reg && <p className="text-xs text-gray-500 mt-0.5">{reg}</p>}
         </div>
       ) : (
-        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">No</span>
+        <Badge tone="neutral">No</Badge>
       )}
     </div>
   );
@@ -30,13 +33,7 @@ function CertRow({ label, has, reg, color }) {
 
 function UserModal({ user, onClose, onStatusUpdate, isUpdatingStatus }) {
   const panelRef = useDialogA11y(true, onClose);
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case 'approved': return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Approved</span>;
-      case 'rejected': return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Rejected</span>;
-      default: return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">Pending</span>;
-    }
-  };
+  const getStatusBadge = (status) => <StatusBadge status={status || 'pending'} />;
 
   const getRoleDisplay = (role) => {
     switch (role) {
@@ -121,9 +118,9 @@ function UserModal({ user, onClose, onStatusUpdate, isUpdatingStatus }) {
           <div>
             <p className="text-xs uppercase tracking-wide text-gray-500 font-semibold mb-2">Certifications</p>
             <div className="rounded-lg border px-3">
-              <CertRow label="12A" has={user.has12A} reg={user.reg12A} color="text-green-700" />
-              <CertRow label="80G" has={user.has80G} reg={user.reg80G} color="text-blue-700" />
-              <CertRow label="FCRA" has={user.hasFCRA} reg={user.regFCRA} color="text-purple-700" />
+              <CertRow label="12A" has={user.has12A} reg={user.reg12A} />
+              <CertRow label="80G" has={user.has80G} reg={user.reg80G} />
+              <CertRow label="FCRA" has={user.hasFCRA} reg={user.regFCRA} />
             </div>
           </div>
         </div>
@@ -132,7 +129,7 @@ function UserModal({ user, onClose, onStatusUpdate, isUpdatingStatus }) {
         {(user.status === 'pending' || user.status === 'rejected') && (
           <div className="px-6 py-4 border-t flex gap-3">
             <Button
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+              className="flex-1"
               onClick={() => onStatusUpdate(user._id, 'approved')}
               disabled={isUpdatingStatus}
             >
@@ -239,7 +236,7 @@ export default function UsersClient({ initialUsers = [], currentUserId }) {
 
   const getRoleColor = (role) => {
     switch (role) {
-      case 'admin': return 'text-purple-600 font-semibold';
+      case 'admin': return 'text-brand font-semibold';
       case 'ngo': return 'text-blue-600';
       case 'org_spoc': return 'text-green-600 font-semibold';
       case 'org_member': return 'text-green-600';
@@ -247,18 +244,12 @@ export default function UsersClient({ initialUsers = [], currentUserId }) {
     }
   };
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case 'approved': return <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Approved</span>;
-      case 'rejected': return <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Rejected</span>;
-      default: return <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">Pending</span>;
-    }
-  };
+  const getStatusBadge = (status) => <StatusBadge status={status || 'pending'} />;
 
   const pendingCount = users.filter(u => u.status === 'pending').length;
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className={PAGE_WIDTH}>
       {/* Modal */}
       {selectedUser && (
         <UserModal
@@ -269,15 +260,11 @@ export default function UsersClient({ initialUsers = [], currentUserId }) {
         />
       )}
 
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Manage Users</h1>
-          {pendingCount > 0 && (
-            <p className="text-sm text-yellow-600 mt-1">{pendingCount} user{pendingCount > 1 ? 's' : ''} pending approval</p>
-          )}
-        </div>
-        <Button onClick={() => router.push('/admin/register')}>Register New User</Button>
-      </div>
+      <PageHeader
+        title="Manage Users"
+        description={pendingCount > 0 && <Badge tone="warning">{pendingCount} user{pendingCount > 1 ? 's' : ''} pending approval</Badge>}
+        actions={<Button onClick={() => router.push('/admin/register')}>Register New User</Button>}
+      />
 
       <Card className="mb-6">
         <CardHeader className="pb-2">
@@ -353,7 +340,7 @@ export default function UsersClient({ initialUsers = [], currentUserId }) {
                           <div className="flex gap-1 flex-wrap">
                             {user.has12A && <span className="px-1.5 py-0.5 rounded text-xs bg-green-100 text-green-700 font-medium">12A</span>}
                             {user.has80G && <span className="px-1.5 py-0.5 rounded text-xs bg-blue-100 text-blue-700 font-medium">80G</span>}
-                            {user.hasFCRA && <span className="px-1.5 py-0.5 rounded text-xs bg-purple-100 text-purple-700 font-medium">FCRA</span>}
+                            {user.hasFCRA && <span className="px-1.5 py-0.5 rounded text-xs bg-indigo-50 text-indigo-700 font-medium">FCRA</span>}
                             {!user.has12A && !user.has80G && !user.hasFCRA && <span className="text-gray-500 text-xs">—</span>}
                           </div>
                         </TableCell>

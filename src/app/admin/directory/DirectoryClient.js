@@ -8,6 +8,8 @@ import { exportDetailedAttendanceData } from '@/app/actions';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { csvDocument, csvDataUri } from '@/lib/csv';
 
+import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
+import StatusBadge from '@/components/StatusBadge';
 export default function DirectoryClient({ spocs, ngos }) {
   const [activeTab, setActiveTab] = useState('spocs');
   const [searchTerm, setSearchTerm] = useState('');
@@ -115,18 +117,14 @@ export default function DirectoryClient({ spocs, ngos }) {
   };
 
   return (
-    <div className="pb-16 font-sans text-gray-900">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-widest uppercase text-brand-accent mb-1">Admin</p>
-          <h1 className="text-3xl font-bold text-gray-900 mb-1">Detailed Directory & Reports</h1>
-          <p className="text-gray-500 text-sm">Comprehensive listing of all Corporate SPOCs and NGO Partners.</p>
-        </div>
+    <div className={`${PAGE_WIDTH} pb-16 text-gray-900`}>
+      <div className={PAGE_HEADER_ROW}>
+        <PageTitle title="Detailed Directory & Reports" description="Comprehensive listing of all Corporate SPOCs and NGO Partners." />
         <div className="flex flex-wrap items-center gap-3">
           <Button 
             onClick={handleExportDetailedCSV} 
             disabled={isExporting}
-            className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
+            className="flex items-center gap-2"
           >
             {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
             Master Attendance CSV
@@ -233,27 +231,22 @@ export default function DirectoryClient({ spocs, ngos }) {
                       )}
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center bg-blue-50 text-blue-700 rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                      <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-700">
                         {spoc.memberCount}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center bg-emerald-50 text-emerald-700 rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                      <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-700">
                         {spoc.volunteerHours.toLocaleString()}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center bg-purple-50 text-purple-700 rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                      <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-700">
                         {spoc.eventsAttended}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className={`inline-flex px-2 py-1 rounded text-xs font-bold uppercase tracking-wider ${
-                        spoc.status === 'approved' ? 'bg-green-100 text-green-700' :
-                        spoc.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                      }`}>
-                        {spoc.status || 'Pending'}
-                      </span>
+                      <StatusBadge status={spoc.status || 'pending'} />
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
@@ -320,7 +313,7 @@ export default function DirectoryClient({ spocs, ngos }) {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-xs">
+                        <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-bold text-xs">
                           {(ngo.name || 'N').charAt(0).toUpperCase()}
                         </div>
                         <span className="font-semibold text-gray-900">{ngo.name || '-'}</span>
@@ -341,17 +334,12 @@ export default function DirectoryClient({ spocs, ngos }) {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center bg-purple-50 text-purple-700 rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                      <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-700">
                         {ngo.eventsCreated}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex px-2 py-1 rounded text-xs font-bold uppercase tracking-wider ${
-                        ngo.status === 'approved' ? 'bg-green-100 text-green-700' :
-                        ngo.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                      }`}>
-                        {ngo.status || 'Pending'}
-                      </span>
+                      <StatusBadge status={ngo.status || 'pending'} />
                     </td>
                   </tr>
                   
@@ -439,7 +427,7 @@ export default function DirectoryClient({ spocs, ngos }) {
             </div>
             <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 bg-gray-50">
               <Button variant="outline" onClick={() => setShowExportModal(false)}>Cancel</Button>
-              <Button onClick={executeDetailedExport} disabled={isExporting} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button onClick={executeDetailedExport} disabled={isExporting} >
                 {isExporting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Download className="w-4 h-4 mr-2" />}
                 Download CSV
               </Button>
