@@ -46,14 +46,28 @@ In Resend, go to **API Keys → Create API Key**, name it `kindera-production`, 
 
 Then **redeploy** Production.
 
-For staging (`kindera-staging` project, and your local `.env.local`), use the same `RESEND_API_KEY` and `EMAIL_FROM`, with `APP_URL` set to the staging address (for example `https://kindera-staging.vercel.app`, or `http://localhost:3000` locally).
+Staging and your local `.env.local` use the same `RESEND_API_KEY` and `EMAIL_FROM`, but **`APP_URL` is different for each site**:
+
+| Where | `APP_URL` |
+|---|---|
+| kindera-ngo (production) | `https://www.kindera.co` |
+| kindera-staging | `https://kindera-staging.vercel.app` |
+| local `.env.local` | `http://localhost:3000` |
+
+`APP_URL` is the address the links in emails point to, so don't copy production's value into staging. Each site has its own database, and a link sent by staging but pointing at www.kindera.co opens a site that has never seen it. Use no trailing slash, and redeploy after changing it: a running deployment keeps its old value.
 
 ## 5. Test it
 
 1. Log in, open **Settings → Email**, and save your own address. A "Verify your email" message should arrive within a minute. Click it, and Settings shows **Verified**.
 2. Log out, click **Forgot password?**, and enter your username. Use the emailed link to set a new password, then log in with it.
 
-If nothing arrives, check the spam folder, then **Resend → Logs** for the reason.
+Before clicking an emailed link, check it starts with the address of the site you're testing.
+
+If something goes wrong:
+
+- **Nothing arrives:** check spam, and look inside the earlier email's conversation. Gmail stacks emails with the same subject together, so a new one can hide under an old one. Then check **Resend → Logs** for the reason.
+- **"Link not valid" or "invalid or has expired" on a fresh link:** the link most likely points at the other site. Fix that site's `APP_URL`, redeploy, wait for the deployment to show **Ready**, and send a new link. Links sent before the redeploy keep the old address.
+- **"Email isn't set up on this site yet":** `RESEND_API_KEY` is missing from that project, or it hasn't been redeployed since the key was added.
 
 ## How it behaves
 
