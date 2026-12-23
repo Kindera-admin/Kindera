@@ -4,10 +4,13 @@ import { cldImage } from '@/lib/cloudinary';
 import { useState, useEffect, useRef, useTransition, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { getMessages, sendMessage, markAnnouncementRead } from '@/app/actions';
+import Avatar from '@/components/Avatar';
+import { fileHref } from '@/lib/storedFile';
+import { uploadFile } from '@/lib/uploadFile';
 import { toast } from 'sonner';
 import {
   Send, Paperclip, MessageSquare, Search, X, File,
-  ImageIcon, FileText, Loader2, ChevronRight, Bell
+  ImageIcon, FileText, Loader2, ChevronLeft, ChevronRight, Bell
 } from 'lucide-react';
 
 const ROLE_LABEL = {
@@ -42,14 +45,10 @@ function formatTime(iso) {
   return d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
 }
 
-function Avatar({ name, role, size = 'md' }) {
+function ChatAvatar({ name, role, src, size = 'md' }) {
   const colors = ROLE_COLORS[role] || ROLE_COLORS.admin;
   const sizeClass = size === 'sm' ? 'w-8 h-8 text-xs' : size === 'lg' ? 'w-11 h-11 text-sm' : 'w-10 h-10 text-sm';
-  return (
-    <div className={`${sizeClass} ${colors.bg} rounded-full flex items-center justify-center text-white font-bold flex-shrink-0`}>
-      {getInitials(name)}
-    </div>
-  );
+  return <Avatar name={name} initials={getInitials(name)} src={src} className={`${sizeClass} ${colors.bg} rounded-full text-white`} />;
 }
 
 function FilePreview({ fileUrl, fileName, fileType }) {
@@ -65,7 +64,7 @@ function FilePreview({ fileUrl, fileName, fileType }) {
   }
   return (
     <a
-      href={fileUrl}
+      href={fileHref(fileUrl, fileName)}
       target="_blank"
       rel="noopener noreferrer"
       className="mt-2 flex items-center gap-2 bg-white/20 hover:bg-white/30 border border-white/20 rounded-xl px-3 py-2 transition-colors group"
@@ -179,12 +178,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
 
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('folder', 'kindera/chat');
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const data = await res.json();
-      if (!data.url) throw new Error('Upload failed');
+      const url = await uploadFile(file, 'kindera/chat');
 
       const isImage = file.type.startsWith('image/');
       const isPdf = file.type === 'application/pdf';
@@ -193,7 +187,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
       const msgFd = new FormData();
       msgFd.append('receiverId', activeContact._id);
       msgFd.append('content', '');
-      msgFd.append('fileUrl', data.url);
+      msgFd.append('fileUrl', url);
       msgFd.append('fileName', file.name);
       msgFd.append('fileType', fileType);
 
@@ -204,8 +198,8 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
       } else {
         toast.error(result.message);
       }
-    } catch {
-      toast.error('File upload failed');
+    } catch (err) {
+      toast.error(err.message || 'File upload failed');
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -222,7 +216,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
     <div className="fixed inset-0 top-[60px] flex bg-gray-50">
       <h1 className="sr-only">Messages</h1>
       {/* ── Sidebar ── */}
-      <aside className="w-80 flex-shrink-0 bg-white border-r border-gray-100 flex flex-col h-full">
+      <aside className={`${activeContact ? 'max-md:hidden' : ''} w-full md:w-80 flex-shrink-0 bg-white border-r border-gray-100 flex flex-col h-full`}>
         {/* Header Tabs */}
         <div className="px-5 pt-5 pb-3 border-b border-gray-50">
           <div className="flex gap-2 mb-4">
@@ -289,7 +283,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
                       }`}
                     >
                       <div className="relative">
-                        <Avatar name={contact.name} role={contact.role} />
+                        <ChatAvatar name={contact.name} role={contact.role} src={contact.picture} />
                         {contact.unread > 0 && (
                           <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-4 h-4 rounded-full flex items-center justify-center">
                             {contact.unread > 9 ? '9+' : contact.unread}
@@ -357,12 +351,15 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
       </aside>
 
       {/* ── Main Chat Window ── */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden">
+      <main className={`${activeContact ? '' : 'max-md:hidden'} flex-1 min-w-0 flex flex-col h-full overflow-hidden`}>
         {activeContact ? (
           <>
             {/* Chat Header */}
-            <div className="flex-shrink-0 bg-white border-b border-gray-100 px-6 py-3.5 flex items-center gap-4 shadow-sm">
-              <Avatar name={activeContact.name} role={activeContact.role} size="lg" />
+            <div className="flex-shrink-0 bg-white border-b border-gray-100 px-3 md:px-6 py-3.5 flex items-center gap-2 md:gap-4 shadow-sm">
+              <button type="button" onClick={() => setActiveContact(null)} aria-label="Back to contacts" className="md:hidden inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100">
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <ChatAvatar name={activeContact.name} role={activeContact.role} src={activeContact.picture} size="lg" />
               <div>
                 <h3 className="font-bold text-gray-900 text-[15px]">{activeContact.name}</h3>
                 <p className={`text-xs font-medium ${ROLE_COLORS[activeContact.role]?.text}`}>
@@ -406,7 +403,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
                       )}
                       <div className={`flex items-end gap-2.5 ${msg.isMine ? 'justify-end' : 'justify-start'}`}>
                         {!msg.isMine && (
-                          <Avatar name={msg.sender.name} role={msg.sender.role} size="sm" />
+                          <ChatAvatar name={msg.sender.name} role={msg.sender.role} src={activeContact.picture} size="sm" />
                         )}
                         <div className={`max-w-[65%] ${msg.isMine ? 'items-end' : 'items-start'} flex flex-col`}>
                           {msg.isMine ? (
@@ -431,7 +428,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
                           )}
                         </div>
                         {msg.isMine && (
-                          <Avatar name={currentUser.name} role={currentUser.role} size="sm" />
+                          <ChatAvatar name={currentUser.name} role={currentUser.role} size="sm" />
                         )}
                       </div>
                     </div>
@@ -449,7 +446,7 @@ export default function ChatClient({ contacts, currentUser, initialContactId, an
                   ref={fileRef}
                   onChange={handleFile}
                   className="hidden"
-                  accept="image/*,.pdf,.doc,.docx,.xlsx,.ppt,.pptx"
+                  accept="image/*,.pdf,.doc,.docx"
                 />
                 <button
                   onClick={() => fileRef.current?.click()}

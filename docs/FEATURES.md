@@ -204,6 +204,23 @@ We have implemented and successfully deployed 4 significant features to make Kin
 
 ---
 
+## 🔗 21. Documents, uploads, links and pictures (December 2026)
+* **Documents open**: PDFs uploaded by NGOs or sent in chat open in the browser under their own name; Word files download with the right name. They were stored without a file type, so browsers saved something nothing could open. `/api/file` serves the same stored file with its type, so files uploaded earlier work too. It needs a login and only reads Kindera's own storage.
+* **Uploads**: the limit is 4 MB, the most the hosting accepts with room to spare, and a file over it is explained. Photos over the limit are made smaller automatically.
+* **Homepage gallery and event pictures**: adding a gallery photo works again, and an event picture over 1 MB no longer stops the event from being created. Event pictures are now stored with the other uploads.
+* **Registering without an account**: the form on a public event's page works again. It creates a volunteer account that waits for admin approval, together with the request to join.
+* **Already registered**: opening an event you have joined shows your status instead of an empty form. A SPOC goes back to Events after registering, a member or volunteer to My Impact.
+* **Links**: signed-out visitors who choose "Events" on the home page are asked to log in and then taken to the events, and login returns you to the page that sent you there. "NGO Partners" in the staff menu opens the page where partners are managed, and the menu lights up the section a page belongs to. Partner websites typed without https:// open properly.
+* **Exports**: Export on [/dashboard/team](/dashboard/team) downloads the members in view as a CSV, and the Directory's Year list always starts with the current year.
+* **Admins**: Generate Logins asks for the company when none was chosen, and Mark Attendance has a card on the dashboard. The latest event to start is at the top, and saving returns to the list.
+* **NGO reports**: only admins and the NGO that sent a report can open [/reports](/reports), read it or submit one. The server refuses everyone else.
+* **One record of who is signed in**: the menus, the Login button and the pages all follow the sign-in cookie. Links to the login page use `LoginLink`.
+* **Logo on every page**: signed-out visitors get a bar with the Kindera logo, linking home, on every page.
+* **Pictures**: Edit at [/admin/companies](/admin/companies) opens one form for the name and the picture. A company's or NGO's picture comes from its own record each time (`src/lib/pictures.js`) and shows in the menu, chat, Corporate Overview, Directory, NGO Documents, Manage Users, the impact page and "Hosted by" on events.
+* **Messages on phones**: shows either the contact list or the conversation, with a way back.
+
+---
+
 ## 🚀 Verification
 - [x] Ran `npm run build` locally — **successfully compiled** with no errors.
 - [x] Committed changes locally to main branch.

@@ -16,7 +16,7 @@ export async function getImpactPhotos() {
   }
 }
 
-export async function addImpactPhoto(url, publicId) {
+export async function addImpactPhoto(url) {
   try {
     const session = await getSession();
     if (!session || session.role !== 'admin') {
@@ -24,7 +24,7 @@ export async function addImpactPhoto(url, publicId) {
     }
 
     await connectDB();
-    const photo = await ImpactPhoto.create({ url, publicId });
+    const photo = await ImpactPhoto.create({ url });
     revalidatePath('/');
     return { success: true, photo: { ...photo.toObject(), _id: photo._id.toString() } };
   } catch (error) {

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import LoginLink from '@/components/LoginLink';
 import useAuthStore from '@/store/authStore';
 import { useRouter } from 'next/navigation';
 import { logout } from '@/app/actions';
@@ -51,10 +52,11 @@ export default function HomePageHeader() {
     { label: 'About Us', href: '/#about' },
     { label: 'How It Works', href: '/#how-it-works' },
     { label: 'Gallery', href: '/#gallery' },
-    { label: 'Events', href: '/#events' },
+    // The home page lists events only once you are signed in; before that, log in to see them.
+    { label: 'Events', href: mounted && isLoggedIn ? '/#events' : '/login?from=/events' },
   ];
-  // Sign-in state lives in browser storage, so add signed-in links only after mount:
-  // the server render has no user, and a different first render breaks hydration.
+  // Sign-in state reaches the browser once the page mounts, so add signed-in links then:
+  // the first render then matches the server's.
   if (mounted && isLoggedIn) {
     navLinks.push({ label: 'NGO Partners', href: '/partners' });
   }
@@ -135,8 +137,7 @@ export default function HomePageHeader() {
               </div>
             ) : (
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Link
-                  href="/login"
+                <LoginLink
                   className="px-6 py-2.5 rounded-full text-[13px] font-semibold transition-all duration-300 hover:shadow-lg"
                   style={{ 
                     fontFamily: "'General Sans', sans-serif", 
@@ -145,7 +146,7 @@ export default function HomePageHeader() {
                   }}
                 >
                   Login
-                </Link>
+                </LoginLink>
               </motion.div>
             )}
           </div>
@@ -237,13 +238,12 @@ export default function HomePageHeader() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: navLinks.length * 0.1 }}
               >
-                <Link
-                  href="/login"
+                <LoginLink
                   onClick={() => setMenuOpen(false)}
                   className="mt-4 px-10 py-4 rounded-full text-lg font-semibold bg-brand text-white"
                 >
                   Login
-                </Link>
+                </LoginLink>
               </motion.div>
             )}
           </motion.div>

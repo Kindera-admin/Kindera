@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
+import { MAX_UPLOAD_BYTES, TOO_LARGE } from '@/lib/uploadLimit';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -11,7 +12,6 @@ cloudinary.config({
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/heic', 'image/heif'];
 const ALLOWED_DOC_TYPES   = ['application/pdf', 'application/msword',
                               'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 
 // Every folder the app uploads into. Anything else is rejected.
 const ALLOWED_FOLDERS = [
@@ -32,7 +32,6 @@ const PUBLIC_FOLDERS = {
   'kindera/ngo-certificates': ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
   'kindera/volunteers': ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
 };
-const PUBLIC_MAX_BYTES = 5 * 1024 * 1024; // 5 MB without a login
 
 export async function POST(request) {
   try {
@@ -55,9 +54,8 @@ export async function POST(request) {
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json({ error: 'Unsupported file type. Upload an image, PDF or Word document.' }, { status: 415 });
     }
-    const limit = anonymous ? PUBLIC_MAX_BYTES : MAX_BYTES;
-    if (file.size > limit) {
-      return NextResponse.json({ error: `File is too large. The limit is ${limit / (1024 * 1024)} MB.` }, { status: 413 });
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: TOO_LARGE }, { status: 413 });
     }
     const isDoc = ALLOWED_DOC_TYPES.includes(file.type);
 
@@ -68,7 +66,7 @@ export async function POST(request) {
       cloudinary.uploader.upload_stream(
         {
           folder,
-          resource_type: isDoc ? 'raw' : 'image', // PDFs need 'raw' resource type
+          resource_type: isDoc ? 'raw' : 'image', // 'raw' keeps no file type: open these with fileHref()
         },
         (error, result) => {
           if (error) reject(error);

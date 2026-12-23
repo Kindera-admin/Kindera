@@ -35,7 +35,7 @@ export default async function UserHome() {
               <Card key={event._id}>
                 <CardHeader>
                   <CardTitle className="text-lg">{event.title}</CardTitle>
-                  <EventHost host={event.host} />
+                  <EventHost host={event.host} logo={event.hostLogo} />
                   <CardDescription>
                     {new Date(event.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', 
                       weekday: 'short',
@@ -47,11 +47,7 @@ export default async function UserHome() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-600 mb-3">{event.description}</p>
-                  <HomeButtons 
-                    route={event.registrationLink}
-                    label="Register Now"
-                    external={true}
-                  />
+                  <HomeButtons route={`/events/${event._id}/register`} label="Register Now" />
                 </CardContent>
               </Card>
             ))}
@@ -150,7 +146,7 @@ export default async function UserHome() {
               <p className="mb-4 flex-grow">
                 Create new events, view all events, and manage event registrations.
               </p>
-              <HomeButtons route="/events" label="View Events" />
+              <HomeButtons route={user.role === 'admin' ? '/admin/events' : '/events'} label="View Events" />
             </CardContent>
           </Card>
         )}
@@ -166,7 +162,7 @@ export default async function UserHome() {
             </CardHeader>
             <CardContent className="flex flex-col h-full">
               <p className="mb-4 flex-grow">
-                Browse all upcoming events and register through Google Forms.
+                Browse all upcoming events and register.
               </p>
               <HomeButtons route="/events" label="Browse Events" />
             </CardContent>

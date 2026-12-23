@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from 'react';
 import { FileText, Upload, CheckCircle2, XCircle, Clock, Trash2, Loader2, ExternalLink } from 'lucide-react';
+import { fileHref } from '@/lib/storedFile';
+import { uploadFile } from '@/lib/uploadFile';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { uploadNGODocument, deleteNGODocument } from '@/app/actions';
@@ -37,13 +39,8 @@ export default function DocumentsClient({ documents: initial }) {
     }
     setUploading(true);
     try {
-      // 1. Upload file to Cloudinary
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('folder', 'kindera/documents');
-      const uploadRes = await fetch('/api/upload', { method: 'POST', body: fd });
-      const { url, error } = await uploadRes.json();
-      if (error || !url) throw new Error(error || 'Upload failed');
+      // 1. Store the file
+      const url = await uploadFile(file, 'kindera/documents');
 
       // 2. Save document metadata
       const actionFd = new FormData();
@@ -176,7 +173,7 @@ export default function DocumentsClient({ documents: initial }) {
                   {cfg.label}
                 </Badge>
                 <a
-                  href={doc.url}
+                  href={fileHref(doc.url, doc.label)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Open ${doc.label} in a new tab`}

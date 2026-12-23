@@ -10,12 +10,11 @@ export default async function AdminImpactPage({ searchParams }) {
   if (!user) await redirectToLogin();
   if (user.role !== 'admin') redirect('/dashboard');
 
-  const year = searchParams?.year || new Date().getFullYear();
+  const params = await searchParams;
+  const year = params?.year || new Date().getFullYear();
   const { stats = {}, success } = await getAdminImpactStats(year);
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 py-8">
-      <ImpactDashboardClient stats={stats} selectedYear={year} />
-    </div>
+    <ImpactDashboardClient stats={stats} selectedYear={year} />
   );
 }

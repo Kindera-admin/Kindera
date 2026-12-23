@@ -101,7 +101,7 @@ src/
 │   ├── reports/            # NGO monthly reports
 │   ├── messages/           # direct messaging
 │   ├── partners/           # public NGO partners page
-│   └── api/                # upload route only (everything else is a server action)
+│   └── api/                # upload and open stored files (everything else is a server action)
 ├── components/             # shared components; shadcn/ui primitives in components/ui
 ├── lib/                    # db connection, auth and session helpers, utils
 ├── models/                 # Mongoose models (User, Event, Attendance, Report, …)

@@ -92,7 +92,7 @@ export default function EventsHistoryClient({ history: initialHistory, userRole 
       {/* Breadcrumb & Header */}
       <div className="mb-8">
         <button 
-          onClick={() => router.push('/dashboard')} 
+          onClick={() => router.push('/admin')} 
           className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 mb-4 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />

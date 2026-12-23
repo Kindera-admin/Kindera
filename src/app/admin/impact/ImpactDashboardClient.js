@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, BarChart3, TrendingUp, Users, Award, Building, Download } from 'lucide-react';
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 
 import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 export default function ImpactDashboardClient({ stats, selectedYear }) {
@@ -165,9 +166,12 @@ export default function ImpactDashboardClient({ stats, selectedYear }) {
                   return (
                     <div key={index} className="border border-gray-50 hover:border-gray-100 rounded-xl p-3.5 transition-all bg-gray-50/20">
                       <div className="flex justify-between items-start mb-1.5">
-                        <div>
-                          <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest block">Rank #{index+1}</span>
-                          <h3 className="font-bold text-gray-900 text-sm leading-tight">{org.name}</h3>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Avatar name={org.name} src={org.logoUrl} className="size-8 rounded-lg bg-brand text-xs text-white" />
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest block">Rank #{index+1}</span>
+                            <h3 className="font-bold text-gray-900 text-sm leading-tight">{org.name}</h3>
+                          </div>
                         </div>
                         <div className="text-right">
                           <span className="text-sm font-bold text-gray-900">{org.hours.toLocaleString()} hrs</span>

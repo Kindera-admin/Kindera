@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { uploadFile } from '@/lib/uploadFile';
 import { registerUser, adminUploadNGODocument } from '@/app/actions';
 import { Upload, FileText, X, CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -79,14 +80,8 @@ export default function RegisterForm({ userRole, companies = [] }) {
   const handleFileSelect = (key, file) => setCertFiles(prev => ({ ...prev, [key]: file }));
   const handleFileRemove = (key) => setCertFiles(prev => { const n = { ...prev }; delete n[key]; return n; });
 
-  const uploadFile = async (file, label) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('folder', 'kindera/ngo-certificates');
-    const res = await fetch('/api/upload', { method: 'POST', body: fd });
-    if (!res.ok) throw new Error(`Failed to upload ${label}`);
-    return (await res.json()).url;
-  };
+  const uploadCertificate = (file, label) => uploadFile(file, 'kindera/ngo-certificates')
+    .catch((err) => { throw new Error(`${label}: ${err.message}`); });
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
@@ -114,7 +109,7 @@ export default function RegisterForm({ userRole, companies = [] }) {
           if (!file) continue;
           toast.loading(`Uploading ${ct.label}…`, { id: `upload-${ct.key}` });
           try {
-            const url = await uploadFile(file, ct.label);
+            const url = await uploadCertificate(file, ct.label);
             await adminUploadNGODocument(ngoUserId, ct.key, ct.label, url);
             toast.dismiss(`upload-${ct.key}`);
           } catch (err) {
@@ -139,7 +134,7 @@ export default function RegisterForm({ userRole, companies = [] }) {
     <>
     <PageHeader
       title="Register New User"
-      description={<>
+      description={userRole === 'employee' ? 'Create a new user account manually.' : <>
         Create a new user account manually, or{' '}
         <a href="/dashboard/team/generate" className="text-brand font-semibold hover:underline underline-offset-4">
           bulk generate corporate logins

@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import LoginLink from '@/components/LoginLink';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,7 @@ function ResetForm() {
           <p>Your password has been changed.</p>
         </div>
         <Button asChild className="w-full mt-4">
-          <Link href="/login">Go to login</Link>
+          <LoginLink>Go to login</LoginLink>
         </Button>
       </CardContent>
     );

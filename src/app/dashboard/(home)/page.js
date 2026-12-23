@@ -1,39 +1,25 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser, redirectToLogin } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import HomeButtons from '@/components/HomeButtons';
 import EventHost from '@/components/EventHost';
 import { getEvents, getOrgStats } from '@/app/actions';
 import { CalendarDays, MapPin, FileText, Users, Building2, ArrowRight, MessageSquare } from 'lucide-react';
-import CorporateDashboardClient from './CorporateDashboardClient';
-import NameUpdateClient from './NameUpdateClient';
+import CorporateDashboardClient from '../CorporateDashboardClient';
+import NameUpdateClient from '../NameUpdateClient';
 
 import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 
 export default async function DashboardPage({ searchParams }) {
+  // layout.js has already sent away anyone whose home is another page.
   const user = await getCurrentUser();
-
-  if (!user) {
-    await redirectToLogin();
-  }
 
   // If the user was bulk-generated and needs to update their name
   if (user.requiresNameUpdate) {
     return <NameUpdateClient currentName={user.name} />;
   }
 
-  // Kindera staff work from the admin area; the dashboard has nothing for them.
-  if (user.role === 'admin' || user.role === 'employee') {
-    redirect('/admin');
-  }
-
-  // Members and volunteers: their home is their own impact page.
-  if (user.role === 'org_member' || user.role === 'volunteer') {
-    redirect('/dashboard/my-impact');
-  }
-
   if (user.role === 'org_spoc') {
-    const year = searchParams?.year || new Date().getFullYear();
+    const year = (await searchParams)?.year || new Date().getFullYear();
     const { stats = {}, monthly = [], quarterly = [] } = await getOrgStats(user.companyId ? String(user.companyId) : null, year);
     return (
       <>
@@ -120,7 +106,7 @@ export default async function DashboardPage({ searchParams }) {
                 <div className="w-1 rounded-full bg-brand-accent flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-900 truncate">{event.title}</h3>
-                  <EventHost host={event.host} className="mt-0.5 text-xs" />
+                  <EventHost host={event.host} logo={event.hostLogo} className="mt-0.5 text-xs" />
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
                     <p className="text-xs text-gray-500 flex items-center gap-1">
                       <CalendarDays className="w-3 h-3" />

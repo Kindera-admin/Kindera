@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Clock, Settings, Download, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { csvDataUri } from '@/lib/csv';
+import { teamCsv } from '@/lib/teamCsv';
 
 import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 import StatusBadge from '@/components/StatusBadge';
@@ -15,6 +17,16 @@ export default function TeamClient({ members, stats, orgName }) {
     m.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
     m.username.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Exports the members in view, so a search narrows the file too.
+  const handleExport = () => {
+    const link = document.createElement('a');
+    link.setAttribute('href', csvDataUri(teamCsv(filtered)));
+    link.setAttribute('download', `team_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className={PAGE_WIDTH}>
@@ -57,7 +69,7 @@ export default function TeamClient({ members, stats, orgName }) {
               className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-brand"
             />
           </div>
-          <Button variant="outline" size="sm" className="gap-2 hidden sm:flex">
+          <Button variant="outline" size="sm" className="gap-2" onClick={handleExport} disabled={filtered.length === 0}>
             <Download className="w-4 h-4" />
             Export
           </Button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
@@ -18,14 +18,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { login } from '@/app/actions';
+import { menuUser } from '@/lib/menuUser';
+import { safeReturnPath } from '@/lib/returnPath';
 import { Home } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
 function LoginForm() {
-  const { setAuth } = useAuthStore();
+  const { setUser, clearAuth } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
+
+  // The middleware shows this page only to people without a session, so a page that sent
+  // someone here because theirs ended must not leave the menus showing them as signed in.
+  useEffect(() => clearAuth(), [clearAuth]);
 
   const {
     register,
@@ -48,13 +54,13 @@ function LoginForm() {
       const result = await login(formData);
 
       if (result.success) {
-        setAuth(result.token, result.user);
+        setUser(menuUser(result.user));
 
         toast.success('Login successful', {
           description: 'You have been logged in successfully.',
         });
 
-        const from = searchParams.get('from');
+        const from = safeReturnPath(searchParams.get('from'));
         const defaultDest = ['admin', 'employee'].includes(result.user.role) ? '/admin' : '/dashboard';
         router.push(from || defaultDest);
       } else {

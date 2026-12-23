@@ -1,16 +1,15 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Archive, ArchiveRestore, Building2, Check, ImageUp, Loader2, Pencil, Plus, X } from 'lucide-react';
+import { Archive, ArchiveRestore, Building2, Loader2, Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cldImage } from '@/lib/cloudinary';
+import Avatar from '@/components/Avatar';
 import ConfirmModal from '@/components/ConfirmModal';
-import {
-  createCompany, renameCompany, archiveCompany, restoreCompany, updateCompanyLogo,
-} from '@/app/actions/companies';
+import { createCompany, archiveCompany, restoreCompany } from '@/app/actions/companies';
+import EditCompanyDialog from './EditCompanyDialog';
 
 import { PageTitle, PAGE_HEADER_ROW, PAGE_WIDTH } from '@/components/PageHeader';
 export default function CompaniesClient({ companies }) {
@@ -18,13 +17,10 @@ export default function CompaniesClient({ companies }) {
   const [isPending, startTransition] = useTransition();
   const [newName, setNewName] = useState('');
   const [editingId, setEditingId] = useState(null);
-  const [editName, setEditName] = useState('');
   const [showArchived, setShowArchived] = useState(false);
-  const [uploadingId, setUploadingId] = useState(null);
   const [confirmArchive, setConfirmArchive] = useState(null);
-  const fileRef = useRef(null);
-  const logoTarget = useRef(null);
 
+  const editing = companies.find((c) => c._id === editingId);
   const visible = companies.filter((c) => showArchived || c.status === 'active');
 
   const act = (fn, successMessage, after) => startTransition(async () => {
@@ -41,37 +37,6 @@ export default function CompaniesClient({ companies }) {
   const handleCreate = (e) => {
     e.preventDefault();
     act(() => createCompany(newName), `${newName.trim()} added`, () => setNewName(''));
-  };
-
-  const handleRename = (id) => act(() => renameCompany(id, editName), 'Company renamed', () => setEditingId(null));
-
-  const pickLogo = (id) => {
-    logoTarget.current = id;
-    fileRef.current?.click();
-  };
-
-  const handleLogoFile = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    const id = logoTarget.current;
-    if (!file || !id) return;
-    setUploadingId(id);
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('folder', 'kindera/organization-logos');
-      const upload = await fetch('/api/upload', { method: 'POST', body: fd });
-      const data = await upload.json();
-      if (!upload.ok) throw new Error(data.error || 'Upload failed');
-      const res = await updateCompanyLogo(data.url, id);
-      if (!res.success) throw new Error(res.message);
-      toast.success('Logo updated');
-      router.refresh();
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setUploadingId(null);
-    }
   };
 
   return (
@@ -92,8 +57,6 @@ export default function CompaniesClient({ companies }) {
           Add company
         </Button>
       </form>
-
-      <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={handleLogoFile} />
 
       <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm">
         <table className="w-full min-w-[720px] text-left text-sm">
@@ -119,27 +82,11 @@ export default function CompaniesClient({ companies }) {
               <tr key={c._id} className={`border-t border-gray-50 ${c.status === 'archived' ? 'opacity-60' : ''}`}>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    {c.logoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cldImage(c.logoUrl, 80)} alt="" className="h-9 w-9 rounded-lg object-contain" />
-                    ) : (
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-xs font-bold text-white" aria-hidden="true">
-                        {c.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    {editingId === c._id ? (
-                      <form onSubmit={(e) => { e.preventDefault(); handleRename(c._id); }} className="flex items-center gap-2">
-                        <label htmlFor={`rename-${c._id}`} className="sr-only">Company name</label>
-                        <Input id={`rename-${c._id}`} value={editName} onChange={(e) => setEditName(e.target.value)} className="h-9 w-56" autoFocus />
-                        <Button type="submit" size="icon" className="hit-target" aria-label="Save name" disabled={isPending}><Check className="h-4 w-4" aria-hidden="true" /></Button>
-                        <Button type="button" size="icon" variant="outline" className="hit-target" aria-label="Cancel rename" onClick={() => setEditingId(null)}><X className="h-4 w-4" aria-hidden="true" /></Button>
-                      </form>
-                    ) : (
-                      <div>
-                        <p className="font-medium text-gray-900">{c.name}</p>
-                        {c.status === 'archived' && <p className="text-xs text-gray-500">Archived</p>}
-                      </div>
-                    )}
+                    <Avatar name={c.name} src={c.logoUrl} className="size-9 rounded-lg bg-brand text-xs text-white" />
+                    <div>
+                      <p className="font-medium text-gray-900">{c.name}</p>
+                      {c.status === 'archived' && <p className="text-xs text-gray-500">Archived</p>}
+                    </div>
                   </div>
                 </td>
                 <td className="px-6 py-4 text-right tabular-nums">{c.spocCount}</td>
@@ -147,11 +94,8 @@ export default function CompaniesClient({ companies }) {
                 <td className="px-6 py-4 text-right font-semibold text-brand tabular-nums">{c.volunteerHours.toLocaleString()}</td>
                 <td className="px-6 py-4">
                   <div className="flex items-center justify-end gap-2">
-                    <Button variant="outline" size="icon" className="hit-target" aria-label={`Rename ${c.name}`} onClick={() => { setEditingId(c._id); setEditName(c.name); }}>
-                      <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                    <Button variant="outline" size="icon" className="hit-target" aria-label={`Upload logo for ${c.name}`} onClick={() => pickLogo(c._id)} disabled={uploadingId === c._id}>
-                      {uploadingId === c._id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ImageUp className="h-4 w-4" aria-hidden="true" />}
+                    <Button variant="outline" className="hit-target gap-2" aria-label={`Edit ${c.name}`} onClick={() => setEditingId(c._id)}>
+                      <Pencil className="h-4 w-4" aria-hidden="true" /> Edit
                     </Button>
                     {c.status === 'active' ? (
                       <Button variant="outline" size="icon" className="hit-target" aria-label={`Archive ${c.name}`} disabled={isPending} onClick={() => setConfirmArchive({ id: c._id, name: c.name })}>
@@ -169,6 +113,8 @@ export default function CompaniesClient({ companies }) {
           </tbody>
         </table>
       </div>
+
+      {editing && <EditCompanyDialog key={editing._id} company={editing} onClose={() => setEditingId(null)} />}
 
       <ConfirmModal
         isOpen={!!confirmArchive}

@@ -6,6 +6,7 @@ import User from '@/models/User';
 import NGOPartner from '@/models/NGOPartner';
 import { getCompaniesByIds } from '@/lib/company';
 import { getCurrentUser } from '@/lib/auth';
+import { picturesFor } from '@/lib/pictures';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/session';
 
@@ -52,6 +53,8 @@ export async function getAllUsers() {
     ]);
     const companyName = (id) => (id ? companies.get(String(id))?.name ?? null : null);
 
+    const pictureOf = await picturesFor(users);
+
     return {
       success: true,
       users: users.map(user => ({
@@ -71,6 +74,7 @@ export async function getAllUsers() {
         contactPersonName: user.contactPersonName || '',
         contactPersonPhone: user.contactPersonPhone || '',
         photoUrl: user.photoUrl || '',
+        picture: user.photoUrl || pictureOf(user._id),
         registrationReason: user.registrationReason || '',
         totalVolunteerHours: user.totalVolunteerHours || 0,
         eventsAttended: attended.get(String(user._id)) || 0,

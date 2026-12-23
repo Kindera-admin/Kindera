@@ -2,6 +2,8 @@
 
 import { useState, Fragment } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Avatar from '@/components/Avatar';
+import { fileHref } from '@/lib/storedFile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -89,14 +91,7 @@ function UserModal({ user, onClose, onStatusUpdate, isUpdatingStatus }) {
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-6 py-4 border-b">
           <div className="flex items-center gap-3 min-w-0">
-            {user.photoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.photoUrl} alt="" className="w-11 h-11 rounded-full object-cover border" />
-            ) : (
-              <div className="w-11 h-11 rounded-full bg-brand/10 text-brand font-semibold flex items-center justify-center" aria-hidden="true">
-                {(user.name || user.username || '?').charAt(0).toUpperCase()}
-              </div>
-            )}
+            <Avatar name={user.name || user.username} src={user.picture} className="size-11 rounded-full bg-brand/10 text-brand" />
             <div className="min-w-0">
               <h2 id="user-modal-title" className="text-lg font-bold truncate">{user.name}</h2>
               <p className="text-sm text-gray-500 truncate">@{user.username} · {roleLabel(user.role)}</p>
@@ -202,7 +197,7 @@ function UserModal({ user, onClose, onStatusUpdate, isUpdatingStatus }) {
                   {user.documents.map((d, idx) => (
                     <li key={idx} className="px-3 py-2 text-sm flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <a href={d.url} target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-4">{d.label}</a>
+                        <a href={fileHref(d.url, d.label)} target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-4">{d.label}</a>
                         <p className="text-xs text-gray-500">{d.docType}{d.uploadedAt && ` · uploaded ${fmtDate(d.uploadedAt)}`}{d.adminNote && ` · ${d.adminNote}`}</p>
                       </div>
                       <StatusBadge status={d.status} />
@@ -440,13 +435,18 @@ export default function UsersClient({ initialUsers = [], currentUserId }) {
                         }}
                       >
                         <TableCell>
-                          <div className="font-medium">{user.name}</div>
-                          <div className="text-xs text-gray-500 mt-0.5">@{user.username}</div>
-                          {user.eventRegistrations && user.eventRegistrations.length > 0 && (
-                            <div className="text-xs text-emerald-600 mt-0.5 font-medium">
-                              Registered for {user.eventRegistrations.length} event(s)
+                          <div className="flex items-center gap-3">
+                            <Avatar name={user.name || user.username} src={user.picture} className="size-9 rounded-full bg-brand/10 text-sm text-brand" />
+                            <div>
+                              <div className="font-medium">{user.name}</div>
+                              <div className="text-xs text-gray-500 mt-0.5">@{user.username}</div>
+                              {user.eventRegistrations && user.eventRegistrations.length > 0 && (
+                                <div className="text-xs text-emerald-600 mt-0.5 font-medium">
+                                  Registered for {user.eventRegistrations.length} event(s)
+                                </div>
+                              )}
                             </div>
-                          )}
+                          </div>
                         </TableCell>
                         <TableCell>
                           {user.email ? (

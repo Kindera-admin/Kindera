@@ -1,4 +1,5 @@
 import { cldImage } from '@/lib/cloudinary';
+import { webAddress } from '@/lib/webAddress';
 import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getAllNGOPartners } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,7 +80,7 @@ export default async function NGOPartnersPage() {
 
                 {ngo.website && (
                   <a
-                    href={ngo.website}
+                    href={webAddress(ngo.website)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-brand-accent hover:underline underline-offset-4 text-sm mt-4 block"

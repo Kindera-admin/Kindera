@@ -4,6 +4,8 @@ import { useState, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
+import { uploadFile } from '@/lib/uploadFile';
+import LoginLink from '@/components/LoginLink';
 import {
   Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
 } from '@/components/ui/card';
@@ -93,15 +95,8 @@ function SignupForm() {
   const handleFileRemove = (key) => setCertFiles(prev => { const n = { ...prev }; delete n[key]; return n; });
 
   // Upload a single file to Cloudinary via the existing API route
-  const uploadFile = async (file, label) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('folder', 'kindera/ngo-certificates');
-    const res = await fetch('/api/upload', { method: 'POST', body: fd });
-    if (!res.ok) throw new Error(`Failed to upload ${label}`);
-    const data = await res.json();
-    return data.url;
-  };
+  const uploadCertificate = (file, label) => uploadFile(file, 'kindera/ngo-certificates')
+    .catch((err) => { throw new Error(`${label}: ${err.message}`); });
 
   const onSubmit = async (data) => {
     setIsLoading(true);
@@ -112,7 +107,7 @@ function SignupForm() {
         const file = certFiles[ct.key];
         if (file) {
           toast.loading(`Uploading ${ct.label}…`, { id: `upload-${ct.key}` });
-          const url = await uploadFile(file, ct.label);
+          const url = await uploadCertificate(file, ct.label);
           toast.dismiss(`upload-${ct.key}`);
           uploadedDocs.push({ docType: ct.key, label: ct.label, url });
         }
@@ -305,7 +300,7 @@ function SignupForm() {
         </Button>
         <p className="text-sm text-center text-muted-foreground">
           Already have an account?{' '}
-          <Link href="/login" className="text-primary font-medium hover:underline">Log in</Link>
+          <LoginLink className="text-primary font-medium hover:underline">Log in</LoginLink>
         </p>
       </CardFooter>
     </form>

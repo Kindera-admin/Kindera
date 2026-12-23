@@ -68,7 +68,7 @@ export default function AttendanceClient({ event, initialRecords, companyId, com
       const res = await markAttendance(event._id, payload);
       if (res.success) {
         toast.success('Attendance marked successfully!');
-        router.push('/dashboard/team');
+        router.push('/dashboard/attendance');
       } else {
         toast.error(res.message);
       }
@@ -87,7 +87,7 @@ export default function AttendanceClient({ event, initialRecords, companyId, com
     <div className={PAGE_WIDTH}>
       {/* Header */}
       <div className="mb-6 flex items-start gap-4">
-        <Link href="/dashboard/team" className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors mt-1">
+        <Link href="/dashboard/attendance" aria-label="Back to attendance" className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors mt-1">
           <ChevronLeft className="w-5 h-5 text-gray-500" />
         </Link>
         <div className="flex-1 min-w-0">

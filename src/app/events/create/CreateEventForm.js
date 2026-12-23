@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { createEvent } from '@/app/actions';
+import { uploadFile } from '@/lib/uploadFile';
 import { ImageIcon, Upload, X } from 'lucide-react';
 
 import PageHeader, { FORM_WIDTH } from '@/components/PageHeader';
 // companyChoices: companies an NGO linked to a company card may create events for.
 // Empty for everyone else, and the form is unchanged for them.
-export default function CreateEventForm({ companyChoices = [] }) {
+// doneHref: the events page this person works from, opened once the event is saved.
+export default function CreateEventForm({ companyChoices = [], doneHref = '/events' }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
@@ -43,13 +45,6 @@ export default function CreateEventForm({ companyChoices = [] }) {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  const toBase64 = (file) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-
   const clearImage = () => {
     setImageFile(null);
     setImagePreview(null);
@@ -59,12 +54,6 @@ export default function CreateEventForm({ companyChoices = [] }) {
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     try {
-      let imageUrl = '';
-
-      if (imageFile) {
-        imageUrl = await toBase64(imageFile);
-      }
-
       const formData = new FormData();
       formData.append('title', data.title);
       formData.append('description', data.description);
@@ -74,7 +63,6 @@ export default function CreateEventForm({ companyChoices = [] }) {
       
       formData.append('location', data.location);
       if (data.capacity) formData.append('capacity', data.capacity);
-      if (imageUrl) formData.append('imageUrl', imageUrl);
       if (companyChoices.length > 0) formData.append('companyId', data.companyId);
 
       // Calculate total duration in decimal hours
@@ -90,16 +78,18 @@ export default function CreateEventForm({ companyChoices = [] }) {
       
       formData.append('durationHours', totalDuration.toString());
 
+      if (imageFile) formData.append('imageUrl', await uploadFile(imageFile, 'kindera/events'));
+
       const result = await createEvent(formData);
 
       if (result.success) {
         toast.success('Event Created', { description: 'The event has been created successfully.' });
-        router.push('/events');
+        router.push(doneHref);
       } else {
         toast.error('Creation Failed', { description: result.message || 'An error occurred.' });
       }
     } catch (error) {
-      toast.error('Creation Failed', { description: 'An unexpected error occurred.' });
+      toast.error('Creation Failed', { description: error.message || 'An unexpected error occurred.' });
     } finally {
       setIsSubmitting(false);
     }

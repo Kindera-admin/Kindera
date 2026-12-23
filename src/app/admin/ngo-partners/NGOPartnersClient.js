@@ -1,6 +1,9 @@
 'use client';
 
-import { cldImage } from '@/lib/cloudinary';
+import Avatar from '@/components/Avatar';
+import PictureField, { NO_CHANGE } from '@/components/PictureField';
+import { uploadFile } from '@/lib/uploadFile';
+import { webAddress } from '@/lib/webAddress';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Trash2, Plus, X, Building2, Edit2, Search, FileSpreadsheet, KeyRound, Loader2 } from 'lucide-react';
@@ -31,7 +34,7 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formCompanyIds, setFormCompanyIds] = useState([]);
 
-  const [photoFile, setPhotoFile] = useState(null);
+  const [picture, setPicture] = useState(NO_CHANGE);
 
   // Every company named on a loaded card, so the filter and the edit form still
   // offer an archived company that cards keep.
@@ -56,27 +59,15 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
     (p) => p.name.toLowerCase().includes(searchTerm.toLowerCase()) && matchesCompany(p)
   );
 
-  const uploadPhoto = async (file) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('folder', 'kindera/ngo-partners');
-    const res = await fetch('/api/upload', { method: 'POST', body: fd });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || 'Failed to upload photo');
-    }
-    return (await res.json()).url;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
       let uploadedLogoUrl = '';
-      if (photoFile) {
+      if (picture.file) {
         toast.loading('Uploading logo...', { id: 'logo-upload' });
         try {
-          uploadedLogoUrl = await uploadPhoto(photoFile);
+          uploadedLogoUrl = await uploadFile(picture.file, 'kindera/ngo-partners');
           toast.dismiss('logo-upload');
         } catch (err) {
           toast.dismiss('logo-upload');
@@ -91,6 +82,7 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
       if (uploadedLogoUrl) {
         formData.append('logoUrl', uploadedLogoUrl);
       }
+      if (picture.removed) formData.append('removeLogo', 'true');
 
       let result;
       if (editingId) {
@@ -131,7 +123,7 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
     });
     setFormCompanyIds(partner.companyIds || []);
     setEditingId(partner._id);
-    setPhotoFile(null);
+    setPicture(NO_CHANGE);
     setShowImport(false);
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -140,7 +132,7 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
   const resetForm = () => {
     setForm(EMPTY_FORM);
     setFormCompanyIds([]);
-    setPhotoFile(null);
+    setPicture(NO_CHANGE);
     setEditingId(null);
     setShowForm(false);
   };
@@ -264,10 +256,7 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
             selected={formCompanyIds}
             onChange={setFormCompanyIds}
           />
-          <div className="space-y-1">
-            <Label htmlFor="logo">Logo / Picture <span className="text-gray-500 text-xs">(optional{editingId ? ', leave empty to keep current' : ''})</span></Label>
-            <Input id="logo" type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files[0])} className="file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
-          </div>
+          <PictureField id="logo" label="Logo / Picture" name={form.name} current={editingPartner?.logoUrl || ''} value={picture} onChange={setPicture} disabled={isSubmitting} />
           <div className="space-y-1">
             <Label htmlFor="programs">Programs <span className="text-gray-500 text-xs">(one per line)</span></Label>
             <textarea
@@ -334,11 +323,7 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
           {filteredPartners.map((partner) => (
             <div key={partner._id} className="border rounded-xl p-5 bg-white flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
               <div className="flex flex-1 min-w-0 items-start gap-4">
-                {partner.logoUrl && (
-                  <div className="w-16 h-16 shrink-0 rounded-lg overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center">
-                    <img src={cldImage(partner.logoUrl, 160)} loading="lazy" decoding="async" alt={`${partner.name} logo`} className="w-full h-full object-contain" />
-                  </div>
-                )}
+                <Avatar name={partner.name} src={partner.logoUrl} className="size-16 rounded-lg bg-brand text-xl text-white" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-semibold text-base break-words">{partner.name}</h3>
@@ -360,7 +345,7 @@ export default function NGOPartnersClient({ initialPartners, companies = [] }) {
                     <p className="text-xs text-gray-500 mt-1"><span className="font-medium">Focus:</span> {partner.focusAreas}</p>
                   )}
                   {partner.website && (
-                    <a href={partner.website} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline mt-1 block truncate">
+                    <a href={webAddress(partner.website)} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline mt-1 block truncate">
                       {partner.website}
                     </a>
                   )}

@@ -12,9 +12,19 @@ import { toast } from 'sonner'
 import { registerForEvent, registerForEventLoggedIn } from '@/app/actions';
 import { Loader2, Calendar, MapPin, Users, Info, Upload, UserCheck, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
+import LoginLink from '@/components/LoginLink';
+import { uploadFile } from '@/lib/uploadFile';
 
 import { Badge } from '@/components/ui/badge';
-export default function EventRegisterClient({ event, currentUser, registeredCount = 0, spocCount = 0, spocRegistered = false, companyName }) {
+// What someone who has already registered sees instead of the form, which the server
+// would refuse a second time.
+const REGISTERED = {
+  approved: { title: "You're registered", text: 'Your place at this event is confirmed.' },
+  pending: { title: 'Waiting for approval', text: 'You have registered. The organiser still has to approve it.' },
+  rejected: { title: 'Registration not approved', text: 'Your registration for this event was not approved.' },
+};
+
+export default function EventRegisterClient({ event, currentUser, registeredCount = 0, spocCount = 0, spocRegistered = false, companyName, myRegistration = null }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [photoFile, setPhotoFile] = useState(null);
@@ -38,15 +48,6 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
 
   const volunteersCount = watch('volunteersCount');
 
-  const uploadPhoto = async (file) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('folder', 'kindera/volunteers');
-    const res = await fetch('/api/upload', { method: 'POST', body: fd });
-    if (!res.ok) throw new Error('Failed to upload photo');
-    return (await res.json()).url;
-  };
-
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     try {
@@ -63,7 +64,8 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
               ? 'You are approved to join this event.'
               : 'Your registration is pending approval.',
           });
-          router.push('/dashboard/my-impact');
+          // Only members and volunteers have an impact page; a SPOC sees the booking on Events.
+          router.push(isSpoc ? '/events' : '/dashboard/my-impact');
           router.refresh();
         } else {
           toast.error(result.message);
@@ -73,13 +75,13 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
           toast.error('Please upload a photo/ID');
           return;
         }
-        const uploadedUrl = await uploadPhoto(photoFile);
+        const uploadedUrl = await uploadFile(photoFile, 'kindera/volunteers');
         
         const fd = new FormData();
         Object.entries(data).forEach(([k, v]) => fd.append(k, v));
         fd.append('photoUrl', uploadedUrl);
 
-        const result = await registerForEventNewUser(event._id, fd);
+        const result = await registerForEvent(fd, event._id);
         
         if (result.success) {
           toast.success('Account created & Registered!');
@@ -89,7 +91,7 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
         }
       }
     } catch (error) {
-      toast.error('An error occurred during registration.');
+      toast.error(error.message || 'An error occurred during registration.');
     } finally {
       setIsSubmitting(false);
     }
@@ -194,7 +196,7 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
           </div>
         )}
 
-        {!isOrgMember && !isSpoc && currentUser && (
+        {!isOrgMember && !isSpoc && currentUser && !myRegistration && (
           <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex items-start gap-3">
             <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
             <p className="text-xs text-blue-800">
@@ -214,6 +216,23 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">Registration Closed</h3>
               <p className="text-gray-500">This event has already ended.</p>
+            </div>
+          </Card>
+
+        ) : myRegistration ? (
+          <Card className="shadow-lg border-0 ring-1 ring-gray-100 h-full flex items-center justify-center p-8 text-center">
+            <div>
+              <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <UserCheck className="w-8 h-8 text-emerald-600" aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">{(REGISTERED[myRegistration.status] || REGISTERED.pending).title}</h3>
+              <p className="text-gray-500 mb-6 max-w-sm mx-auto text-sm">
+                {(REGISTERED[myRegistration.status] || REGISTERED.pending).text}
+                {isSpoc && myRegistration.volunteersCount > 1 && ` You are sending ${myRegistration.volunteersCount} employees.`}
+              </p>
+              <Button asChild>
+                <Link href={isSpoc ? '/events' : '/dashboard/my-impact'}>{isSpoc ? 'Back to events' : 'Open My Impact'}</Link>
+              </Button>
             </div>
           </Card>
 
@@ -396,7 +415,7 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Profile Photo (Optional)</Label>
+                      <Label>Photo / ID *</Label>
                       <div className="flex items-center gap-3">
                         <div className="h-12 w-12 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border border-gray-200">
                           {photoFile ? (
@@ -433,7 +452,7 @@ export default function EventRegisterClient({ event, currentUser, registeredCoun
                 </Button>
                 {!currentUser && (
                   <p className="text-center text-sm text-gray-500">
-                    Already have an account? <Link href="/login" className="text-brand font-medium hover:underline">Log in</Link>
+                    Already have an account? <LoginLink href={`/login?from=/events/${event._id}/register`} className="text-brand font-medium hover:underline">Log in</LoginLink>
                   </p>
                 )}
               </CardFooter>

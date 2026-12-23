@@ -3,7 +3,7 @@
 import { CATEGORY_STRIPS } from '@/lib/categoryStrips';
 import { useRouter } from 'next/navigation';
 import { useTransition, useState } from 'react';
-import { Users, CalendarDays, UserPlus, Building2, ArrowRight, Loader2, FileText, BarChart3, Briefcase } from 'lucide-react';
+import { Users, CalendarDays, UserPlus, Building2, ArrowRight, Loader2, FileText, BarChart3, Briefcase, ClipboardCheck } from 'lucide-react';
 
 import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
 const cards = [
@@ -14,6 +14,15 @@ const cards = [
     href: '/admin/events',
     accent: '#0d3b26',
     gradient: 'from-brand to-brand-strong',
+    lightBg: '#f0f7f3',
+  },
+  {
+    title: 'Mark Attendance',
+    description: 'Record who came to an event and their hours.',
+    icon: ClipboardCheck,
+    href: '/dashboard/attendance',
+    accent: '#2e7d52',
+    gradient: CATEGORY_STRIPS.emerald,
     lightBg: '#f0f7f3',
   },
   {

@@ -45,6 +45,8 @@ function revalidateCompanies() {
   revalidatePath('/admin/companies');
   revalidatePath('/admin/corporate');
   revalidatePath('/admin/register');
+  // The name and logo also show in the menu, chat, the directory and on event pages.
+  revalidatePath('/', 'layout');
 }
 
 export async function listCompanies({ includeArchived = false } = {}) {

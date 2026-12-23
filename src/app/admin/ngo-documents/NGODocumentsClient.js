@@ -5,6 +5,9 @@ import {
   FileText, CheckCircle2, XCircle, Clock, ExternalLink,
   Upload, User, Phone, Hash, ChevronDown, ChevronUp, Plus, Loader2
 } from 'lucide-react';
+import Avatar from '@/components/Avatar';
+import { fileHref } from '@/lib/storedFile';
+import { uploadFile } from '@/lib/uploadFile';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { reviewNGODocument, adminUploadNGODocument } from '@/app/actions';
@@ -47,13 +50,8 @@ function AdminUploadPanel({ ngo, onUploaded }) {
     }
     start(async () => {
       try {
-        // Upload to Cloudinary first
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('folder', 'kindera/ngo-certificates');
-        const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        if (!res.ok) throw new Error('Upload failed');
-        const { url } = await res.json();
+        // Store the file first
+        const url = await uploadFile(file, 'kindera/ngo-certificates');
 
         // Save to DB via server action
         const result = await adminUploadNGODocument(ngo._id, docType, label.trim(), url);
@@ -182,9 +180,7 @@ export default function NGODocumentsClient({ ngos: initial }) {
               <div className="px-6 py-5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
                   {/* Avatar */}
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand to-brand-accent flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-                    {initials}
-                  </div>
+                  <Avatar name={ngo.name} initials={initials} src={ngo.logoUrl} className="size-12 rounded-xl bg-gradient-to-br from-brand to-brand-accent text-sm text-white" />
 
                   {/* NGO Info */}
                   <div className="min-w-0">
@@ -267,7 +263,7 @@ export default function NGODocumentsClient({ ngos: initial }) {
                               </div>
                             </div>
                             <a
-                              href={doc.url}
+                              href={fileHref(doc.url, doc.label)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors flex-shrink-0"

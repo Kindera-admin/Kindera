@@ -211,6 +211,8 @@ export async function updateNGOPartner(id, formData) {
     const updateData = { name, description, focusAreas, programs, impact, registeredOffice, location, website };
     if (logoUrl) {
       updateData.logoUrl = logoUrl;
+    } else if (formData.get('removeLogo') === 'true') {
+      updateData.logoUrl = '';
     }
     // Only a real list changes the companies ("[]" included). An absent, empty or blank field leaves them as they are.
     const rawCompanyIds = formData.get('companyIds');
@@ -228,6 +230,8 @@ export async function updateNGOPartner(id, formData) {
       await User.updateOne({ _id: partner.loginUserId, role: 'ngo' }, { name, ngoName: name });
     }
 
+    // The name and logo also show in the menu, chat, the directory and on event pages.
+    revalidatePath('/', 'layout');
     revalidatePath('/ngo-partners');
     revalidatePath('/admin/ngo-partners');
     revalidatePath('/dashboard/my-ngos');

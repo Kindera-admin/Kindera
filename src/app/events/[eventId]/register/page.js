@@ -13,7 +13,7 @@ export const metadata = {
 };
 
 export default async function EventRegisterPage({ params }) {
-  const { eventId } = params;
+  const { eventId } = await params;
   const result = await getEventById(eventId);
   const user = await getCurrentUser();
   
@@ -35,6 +35,9 @@ export default async function EventRegisterPage({ params }) {
     spocRegistered = !!spocDoc;
   }
 
+  const mine = user?.eventRegistrations?.find((r) => String(r.eventId) === eventId);
+  const myRegistration = mine ? { status: mine.status, volunteersCount: mine.volunteersCount } : null;
+
   const companyName = user?.companyId ? await getCompanyName(user.companyId) : null;
 
   return (
@@ -46,6 +49,7 @@ export default async function EventRegisterPage({ params }) {
         spocCount={spocCount}
         spocRegistered={spocRegistered}
         companyName={companyName}
+        myRegistration={myRegistration}
       />
     </div>
   );

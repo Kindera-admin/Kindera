@@ -4,6 +4,7 @@ import { cldImage } from '@/lib/cloudinary';
 import { useState } from 'react';
 import { Search, MapPin, Globe, ExternalLink, Tag, BookOpen, Award, Sparkles, Heart } from 'lucide-react';
 import Link from 'next/link';
+import { webAddress } from '@/lib/webAddress';
 import HomePageHeader from '@/components/HomePageHeader';
 
 export default function PartnersClient({ partners }) {
@@ -176,7 +177,7 @@ export default function PartnersClient({ partners }) {
                 {ngo.website && (
                   <div className="pt-4 border-t border-gray-50 flex items-center justify-between">
                     <a
-                      href={ngo.website.startsWith('http') ? ngo.website : `https://${ngo.website}`}
+                      href={webAddress(ngo.website)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:text-brand-strong transition-colors"

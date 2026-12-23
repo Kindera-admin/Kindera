@@ -1,5 +1,7 @@
 'use client';
 
+import { yearsSince } from '@/lib/years';
+import Avatar from '@/components/Avatar';
 import { useState, useTransition, Fragment } from 'react';
 import { Download, Search, Building2, User, Mail, AtSign, Phone, CalendarDays, Clock, FileText, Loader2, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -214,9 +216,7 @@ export default function DirectoryClient({ spocs, ngos }) {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-bold text-xs">
-                          {(spoc.companyName || 'C').charAt(0).toUpperCase()}
-                        </div>
+                        <Avatar name={spoc.companyName || 'C'} src={spoc.companyLogo} className="size-8 rounded-lg bg-brand text-xs text-white" />
                         <span className="font-semibold text-gray-900">{spoc.companyName || '-'}</span>
                       </div>
                     </td>
@@ -313,9 +313,7 @@ export default function DirectoryClient({ spocs, ngos }) {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-bold text-xs">
-                          {(ngo.name || 'N').charAt(0).toUpperCase()}
-                        </div>
+                        <Avatar name={ngo.name || 'N'} src={ngo.logoUrl} className="size-8 rounded-lg bg-brand text-xs text-white" />
                         <span className="font-semibold text-gray-900">{ngo.name || '-'}</span>
                       </div>
                     </td>
@@ -404,10 +402,7 @@ export default function DirectoryClient({ spocs, ngos }) {
                   value={exportYear}
                   onChange={(e) => setExportYear(e.target.value)}
                 >
-                  <option value="2026">2026</option>
-                  <option value="2025">2025</option>
-                  <option value="2024">2024</option>
-                  <option value="2023">2023</option>
+                  {yearsSince(2023).map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
               </div>
               <div>

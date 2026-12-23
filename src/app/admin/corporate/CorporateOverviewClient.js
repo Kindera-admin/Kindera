@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { Building2, Users, Clock, CalendarDays, ArrowRight, Plus, Loader2, X, Star, HeartHandshake, TrendingUp, Search, ChevronDown, ChevronUp } from 'lucide-react';
+import Avatar from '@/components/Avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getOrgStats } from '@/app/actions';
@@ -124,9 +125,7 @@ export default function CorporateOverviewClient({ orgs }) {
                 <tr key={org.companyId} className="border-b border-gray-50 hover:bg-gray-50/60 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white text-xs font-bold">
-                        {org.name.charAt(0).toUpperCase()}
-                      </div>
+                      <Avatar name={org.name} src={org.logoUrl} className="size-8 rounded-lg bg-brand text-xs text-white" />
                       <span className="font-medium text-gray-900 text-sm">{org.name}</span>
                     </div>
                   </td>

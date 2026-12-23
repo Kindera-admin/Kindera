@@ -10,6 +10,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/session';
 import { ngoHostName } from '@/lib/eventHost';
+import { hostLogosFor } from '@/lib/pictures';
 
 export async function createEvent(formData) {
   try {
@@ -125,6 +126,7 @@ export async function getHomeEvents() {
       .populate('createdBy', 'name ngoName')
       .sort({ date: 1 })
       .limit(6);
+    const hostLogo = await hostLogosFor(events);
 
     const now = new Date();
     
@@ -147,6 +149,7 @@ export async function getHomeEvents() {
         imageUrl: event.imageUrl,
         status: event.status,
         host: ngoHostName(event),
+        hostLogo: hostLogo(event),
         lifecycle,
       };
     }).filter(e => e.lifecycle !== 'ended');
@@ -185,6 +188,7 @@ export async function getEvents(optionsOrStatus = {}) {
       .populate('createdBy', 'name role ngoName')
       .sort({ date: 1 })
       .lean();
+    const hostLogo = await hostLogosFor(events);
     
     const now = new Date();
     
@@ -211,6 +215,7 @@ export async function getEvents(optionsOrStatus = {}) {
         isOwnCompanyEvent: isCorporate(currentUser) && !!event.companyId && sameCompany(event.companyId, currentUser.companyId),
         lifecycle,
         host: ngoHostName(event),
+        hostLogo: hostLogo(event),
         createdBy: event.createdBy ? {
           _id: event.createdBy._id.toString(),
           name: event.createdBy.name,

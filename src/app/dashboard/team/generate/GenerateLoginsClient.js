@@ -233,7 +233,7 @@ export default function GenerateLoginsClient({ role, companyId, companyName }) {
               variant="outline"
               className="h-12 px-8 gap-2 text-base font-semibold w-full sm:w-auto"
             >
-              Back to Team
+              {role === 'admin' ? 'Back to Corporate Overview' : 'Back to Team'}
             </Button>
           </div>
         </div>

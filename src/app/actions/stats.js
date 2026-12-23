@@ -10,6 +10,7 @@ import { isValidObjectId } from 'mongoose';
 import { resolveCompanyAccess, getCompaniesByIds, asObjectId, isCorporate } from '@/lib/company';
 import { partnerVisibilityFilter } from '@/lib/ngo';
 import { getCurrentUser } from '@/lib/auth';
+import { picturesFor } from '@/lib/pictures';
 import { getSession } from '@/lib/session';
 
 /**
@@ -197,6 +198,7 @@ export async function getAllCorporateStats() {
       return {
         companyId: id,
         name: c.name,
+        logoUrl: c.logoUrl || '',
         spocNames: spocs.filter((s) => String(s.companyId) === id).map((s) => s.name),
         memberCount: membersBy.get(id) || 0,
         volunteerHours: a.hours || 0,
@@ -270,6 +272,7 @@ export async function getDetailedDirectoryStats() {
         mobile:          spoc.mobile || '-',
         companyId:       spoc.companyId ? String(spoc.companyId) : null,
         companyName:     companies.get(String(spoc.companyId))?.name || '',
+        companyLogo:     companies.get(String(spoc.companyId))?.logoUrl || '',
         status:          spoc.status,
         memberCount,
         memberNames,
@@ -283,6 +286,7 @@ export async function getDetailedDirectoryStats() {
     // 2. Get all NGOs and calculate their stats
     const ngos = await User.find({ role: 'ngo' })
       .select('name username email ngoId status createdAt mobile').lean();
+    const logoOf = await picturesFor(ngos.map((n) => ({ _id: n._id, role: 'ngo' })));
 
     const ngosWithStats = await Promise.all(ngos.map(async ngo => {
       const events = await Event.find({ createdBy: ngo._id }).select('title').lean();
@@ -290,6 +294,7 @@ export async function getDetailedDirectoryStats() {
       return {
         _id:          ngo._id.toString(),
         name:         ngo.name,
+        logoUrl:      logoOf(ngo._id),
         username:     ngo.username,
         email:        ngo.email || '',
         mobile:       ngo.mobile || '-',
@@ -477,6 +482,7 @@ export async function getAdminImpactStats(targetYear) {
     const topCompanies = await getCompaniesByIds(orgStats.map((o) => o._id));
     const topOrgs = orgStats.map((o) => ({
       name: topCompanies.get(String(o._id))?.name || 'Individual',
+      logoUrl: topCompanies.get(String(o._id))?.logoUrl || '',
       hours: o.hours,
       volunteers: o.volunteers
     }));

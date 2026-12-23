@@ -43,12 +43,12 @@ describe('chat contacts', () => {
     expect(res.contacts[0].companyName).toBe('Beta');
   });
 
-  it('shape each contact as _id, name, role, companyName, ngoName, ngoId and unread only', async () => {
+  it('shape each contact as _id, name, role, companyName, ngoName, ngoId, picture and unread only', async () => {
     const w = await makeWorld();
     await actAs(w.admin);
     const res = await getChatContacts();
     for (const c of res.contacts) {
-      expect(Object.keys(c).sort()).toEqual(['_id', 'companyName', 'name', 'ngoId', 'ngoName', 'role', 'unread']);
+      expect(Object.keys(c).sort()).toEqual(['_id', 'companyName', 'name', 'ngoId', 'ngoName', 'picture', 'role', 'unread']);
     }
     const spoc = res.contacts.find((c) => c._id === String(w.spocB._id));
     expect(spoc.companyName).toBe('Beta');

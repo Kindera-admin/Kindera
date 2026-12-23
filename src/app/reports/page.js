@@ -1,4 +1,6 @@
+import { redirect } from 'next/navigation';
 import { getCurrentUser, redirectToLogin } from '@/lib/auth';
+import { canUseReports } from '@/lib/reports';
 import connectDB from '@/lib/db';
 import Report from '@/models/Report';
 import ReportsClient from './ReportsClient';
@@ -9,6 +11,7 @@ export default async function ReportsPage({ searchParams }) {
   if (!user) {
     await redirectToLogin();
   }
+  if (!canUseReports(user)) redirect('/dashboard');
   
   const { month = '' } =  await searchParams;
   

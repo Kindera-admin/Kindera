@@ -81,7 +81,7 @@ export default function EventsClient({ events: initialEvents, userRole, currentU
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
                     <CardTitle className="text-xl mb-2">{event.title}</CardTitle>
-                    <EventHost host={event.host} className="mb-2" />
+                    <EventHost host={event.host} logo={event.hostLogo} className="mb-2" />
                     {getLifecycleBadge(event.lifecycle)}
                   </div>
                 </div>

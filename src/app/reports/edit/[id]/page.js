@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { getCurrentUser, redirectToLogin } from '@/lib/auth';
+import { canUseReports } from '@/lib/reports';
 import connectDB from '@/lib/db';
 import Report from '@/models/Report';
 import { isValidObjectId } from 'mongoose';
@@ -14,6 +15,7 @@ export default async function ViewReportPage({ params }) {
   if (!user) {
     await redirectToLogin();
   }
+  if (!canUseReports(user)) redirect('/dashboard');
   
   if (!isValidObjectId(id)) {
     notFound();

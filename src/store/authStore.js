@@ -1,63 +1,15 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 
-const useAuthStore = create(
-  persist(
-    (set) => ({
-      token: null,
-      user: null,
-      
-      setAuth: (token, user) => {
-        set({ token, user });
-      },
-      
-      clearAuth: () => {
-        set({ token: null, user: null });
-      },
-      
-      isAuthenticated: () => {
-        const state = useAuthStore.getState();
-        return !!state.token;
-      },
-      
-      isAdmin: () => {
-        const state = useAuthStore.getState();
-        return state.user?.role === 'admin';
-      },
-      
-      isNGO: () => {
-        const state = useAuthStore.getState();
-        return state.user?.role === 'ngo';
-      },
-      
-      isOrgSPOC: () => {
-        const state = useAuthStore.getState();
-        return state.user?.role === 'org_spoc';
-      },
-      
-      isOrgMember: () => {
-        const state = useAuthStore.getState();
-        return state.user?.role === 'org_member';
-      },
-      
-      isOrgUser: () => {
-        const state = useAuthStore.getState();
-        return state.user?.role === 'org_spoc' || state.user?.role === 'org_member';
-      },
-      
-      canCreateEvent: () => {
-        const state = useAuthStore.getState();
-        return ['admin', 'ngo', 'org_spoc'].includes(state.user?.role);
-      }
-    }),
-    {
-      name: 'auth-storage',
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ token: state.token, user: state.user }),
-    }
-  )
-);
+// Who the menus show as signed in. The sign-in cookie is the only record of a session:
+// SessionUser reads it and puts the answer here on every page load. Do not
+// keep a copy in browser storage, where it can outlive the cookie or vanish before it.
+const useAuthStore = create((set, get) => ({
+  user: undefined, // undefined until the server has answered, null when nobody is signed in
+  setUser: (user) => set({ user }),
+  clearAuth: () => set({ user: null }),
+  isAuthenticated: () => !!get().user,
+}));
 
 export default useAuthStore;

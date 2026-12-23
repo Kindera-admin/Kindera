@@ -4,6 +4,7 @@ import { useState, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { uploadFile } from '@/lib/uploadFile';
 import { Loader2, Upload, Trash2, Image as ImageIcon } from 'lucide-react';
 import { addImpactPhoto, deleteImpactPhoto } from '@/app/actions';
 import Image from 'next/image';
@@ -26,26 +27,9 @@ export default function ImpactPhotosClient({ initialPhotos }) {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('File size must be less than 5MB');
-      return;
-    }
-
     setIsUploading(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('folder', 'kindera/impact-photos');
-
-      const uploadRes = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const uploadData = await uploadRes.json();
-      if (!uploadRes.ok) throw new Error(uploadData.error || 'Upload failed');
-
-      const result = await addImpactPhoto(uploadData.secure_url, uploadData.public_id);
+      const result = await addImpactPhoto(await uploadFile(file, 'kindera/impact-photos'));
       if (result.success) {
         setPhotos([result.photo, ...photos]);
         toast.success('Photo added to homepage gallery');

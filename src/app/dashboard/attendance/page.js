@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser, redirectToLogin } from '@/lib/auth';
 import { getEvents } from '@/app/actions';
 import AttendanceIndexClient from './AttendanceIndexClient';
+import { attendanceOrder } from '@/lib/attendanceOrder';
 import connectDB from '@/lib/db';
 import User from '@/models/User';
 
@@ -37,5 +38,5 @@ export default async function AttendanceIndexPage() {
     );
   }
 
-  return <AttendanceIndexClient events={events} />;
+  return <AttendanceIndexClient events={attendanceOrder(events)} />;
 }

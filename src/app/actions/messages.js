@@ -6,6 +6,7 @@ import Message from '@/models/Message';
 import mongoose, { isValidObjectId } from 'mongoose';
 import { getCompaniesByIds, isCorporate } from '@/lib/company';
 import { getCurrentUser } from '@/lib/auth';
+import { picturesFor } from '@/lib/pictures';
 
 const NOBODY = { _id: { $in: [] } };
 
@@ -50,10 +51,12 @@ export async function getChatContacts() {
     unreadCounts.forEach((u) => { unreadMap[u._id.toString()] = u.count; });
 
     const contactCompanies = await getCompaniesByIds(contacts.map((c) => c.companyId));
+    const pictureOf = await picturesFor(contacts);
     const serialized = contacts.map((c) => ({
       _id: c._id.toString(),
       name: c.name,
       role: c.role,
+      picture: pictureOf(c._id),
       companyName: contactCompanies.get(String(c.companyId))?.name || null,
       ngoName: c.ngoName || null,
       ngoId: c.ngoId || null,

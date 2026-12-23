@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { Inter, DM_Serif_Display, Great_Vibes } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 import Navbar from '@/components/Navbar';
+import SessionUser from '@/components/SessionUser';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 // Marketing display and certificate signature faces: not preloaded on every route,
@@ -22,6 +24,7 @@ export default function RootLayout({ children }) {
         <main className="container mx-auto py-4 sm:py-6 md:py-8 px-4 flex-grow">
           {children}
         </main>
+        <Suspense fallback={null}><SessionUser /></Suspense>
         <Toaster closeButton />
       </body>
     </html>

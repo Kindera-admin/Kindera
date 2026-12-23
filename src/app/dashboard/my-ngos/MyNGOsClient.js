@@ -2,6 +2,7 @@
 
 import { HeartHandshake, MapPin, CalendarDays } from 'lucide-react';
 import { cldImage } from '@/lib/cloudinary';
+import { webAddress } from '@/lib/webAddress';
 import { Card, CardContent } from '@/components/ui/card';
 
 import PageHeader, { PAGE_WIDTH } from '@/components/PageHeader';
@@ -78,7 +79,7 @@ export default function MyNGOsClient({ partners, error }) {
 
                 {ngo.website && (
                   <a
-                    href={ngo.website}
+                    href={webAddress(ngo.website)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-600 hover:underline text-sm mt-4 block break-all"

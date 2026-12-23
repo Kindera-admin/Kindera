@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { User, Loader2, Building2, ImagePlus, X, Lock, Mail, MailCheck } from 'lucide-react';
+import { uploadFile } from '@/lib/uploadFile';
+import useAuthStore from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +17,10 @@ import { updateCompanyLogo } from '@/app/actions/companies';
 
 import PageHeader, { FORM_WIDTH } from '@/components/PageHeader';
 import ContactDetailsCard from './ContactDetailsCard';
+// The save already refreshes the page, but the menu sits in its own Suspense boundary and
+// now and then was not redrawn for seconds, so it is told directly.
+const showInMenu = (change) => useAuthStore.setState(({ user }) => ({ user: user && { ...user, ...change } }));
+
 export default function SettingsClient({ user, companyLogo = '' }) {
   const router = useRouter();
   
@@ -31,6 +37,7 @@ export default function SettingsClient({ user, companyLogo = '' }) {
     setIsUpdatingName(false);
 
     if (res.success) {
+      showInMenu({ name: name.trim() });
       toast.success('Nickname updated successfully!');
       router.refresh();
     } else {
@@ -115,23 +122,12 @@ export default function SettingsClient({ user, companyLogo = '' }) {
     const toastId = toast.loading('Uploading logo...');
 
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('folder', 'kindera/organization-logos');
-
-      const uploadRes = await fetch('/api/upload', {
-        method: 'POST',
-        body: fd
-      });
-
-      if (!uploadRes.ok) throw new Error('Upload failed');
-      const { url } = await uploadRes.json();
-
+      const url = await uploadFile(file, 'kindera/organization-logos');
       const saveRes = await updateCompanyLogo(url);
       if (saveRes.success) {
         setLogo(url);
+        showInMenu({ picture: url });
         toast.success('Organization logo updated!', { id: toastId });
-        router.refresh();
       } else {
         throw new Error(saveRes.message);
       }
@@ -150,8 +146,8 @@ export default function SettingsClient({ user, companyLogo = '' }) {
       const saveRes = await updateCompanyLogo('');
       if (saveRes.success) {
         setLogo('');
+        showInMenu({ picture: '' });
         toast.success('Organization logo removed!', { id: toastId });
-        router.refresh();
       } else {
         throw new Error(saveRes.message);
       }
@@ -325,7 +321,7 @@ export default function SettingsClient({ user, companyLogo = '' }) {
                   />
                   {isUploadingLogo && <Loader2 className="w-5 h-5 animate-spin text-gray-500" />}
                 </div>
-                <p className="text-xs text-gray-500">Recommended size: 400x150px. Max 2MB.</p>
+                <p className="text-xs text-gray-500">Recommended size: 400x150px. Max 4MB.</p>
               </div>
             </CardContent>
           </Card>

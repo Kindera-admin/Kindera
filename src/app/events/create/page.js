@@ -15,7 +15,7 @@ export default async function CreateEventPage() {
 
   // Only admin, NGO, and org_spoc can create events
   if (!['admin', 'ngo', 'org_spoc'].includes(user.role)) {
-    redirect('/home');
+    redirect('/dashboard');
   }
 
   // An NGO linked to a company card must pick one of that card's companies.
@@ -30,5 +30,5 @@ export default async function CreateEventPage() {
     }
   }
 
-  return <CreateEventForm companyChoices={companyChoices} />;
+  return <CreateEventForm companyChoices={companyChoices} doneHref={user.role === 'admin' ? '/admin/events' : '/events'} />;
 }

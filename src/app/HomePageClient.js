@@ -8,6 +8,7 @@ import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, useInV
 import { Pause, Play } from 'lucide-react';
 import HomePageHeader from '@/components/HomePageHeader';
 import EventHost from '@/components/EventHost';
+import LoginLink from '@/components/LoginLink';
 
 // Animation Variants
 const fadeUp = {
@@ -52,7 +53,7 @@ function Counter({ value, label }) {
 import useAuthStore from '@/store/authStore';
 
 export default function HomePageClient({ upcomingEvents, impactPhotos = [], stats = {} }) {
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '50%']);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
@@ -60,10 +61,11 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
   const carouselRef = useRef(null);
   const carouselOnScreen = useInView(carouselRef, { margin: '100px' });
   const [carouselPaused, setCarouselPaused] = useState(false);
-  // Sign-in state lives in browser storage; render signed-in sections only after
+  // Sign-in state reaches the browser once the page mounts; render signed-in sections only after
   // mount so the first render matches the server's.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const signedIn = mounted && isAuthenticated();
   const trackState = carouselPaused || !carouselOnScreen ? ' is-paused' : '';
 
   const steps = [
@@ -142,7 +144,7 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
           
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href="/signup" className="px-8 py-4 rounded-full bg-emerald-500 text-brand font-semibold text-lg hover:bg-emerald-400 hover:scale-105 transition-all shadow-[0_0_40px_rgba(16,185,129,0.3)]">
-              Join as Partner
+              Join as Volunteer
             </a>
             <a href="https://forms.gle/T1ACRMV27pDQqvWz8" target="_blank" rel="noopener noreferrer" className="px-8 py-4 rounded-full bg-transparent border border-white/30 text-white font-semibold text-lg hover:bg-white/10 transition-all">
               Register as NGO
@@ -402,7 +404,7 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
       </section>
 
       {/* Events - only shown to logged-in users */}
-      {mounted && isAuthenticated() && (
+      {signedIn && (
         <section id="events" className="py-24 bg-white border-t border-black/5">
           <div className="max-w-7xl mx-auto px-5">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
@@ -442,7 +444,7 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
                         {new Date(ev.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'long', day: 'numeric', year: 'numeric' })}
                       </p>
                       <h3 className="text-2xl font-bold text-gray-900 mb-3 line-clamp-2">{ev.title}</h3>
-                      <EventHost host={ev.host} className="mb-3" />
+                      <EventHost host={ev.host} logo={ev.hostLogo} className="mb-3" />
                       <p className="text-gray-500 mb-8 line-clamp-3 leading-relaxed">{ev.description}</p>
                       <Link href={`/events/${ev._id}/register`} className="inline-flex items-center text-brand font-semibold hover:text-emerald-600 transition-colors">
                         Register 
@@ -488,8 +490,10 @@ export default function HomePageClient({ upcomingEvents, impactPhotos = [], stat
               <ul className="space-y-3 text-emerald-50/60 text-sm">
                 <li><a href="#about" className="hover:text-white transition-colors">About Us</a></li>
                 <li><a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a></li>
-                <li><a href="#events" className="hover:text-white transition-colors">Events</a></li>
-                <li><Link href="/login" className="hover:text-white transition-colors">Login</Link></li>
+                <li><a href={signedIn ? '#events' : '/login?from=/events'} className="hover:text-white transition-colors">Events</a></li>
+                <li>{signedIn
+                  ? <Link href={['admin', 'employee'].includes(user.role) ? '/admin' : '/dashboard'} className="hover:text-white transition-colors">Dashboard</Link>
+                  : <LoginLink className="hover:text-white transition-colors">Login</LoginLink>}</li>
               </ul>
             </div>
           </div>

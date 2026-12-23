@@ -6,6 +6,7 @@ import User from '@/models/User';
 import { getCurrentUser } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/session';
+import { canUseReports } from '@/lib/reports';
 
 export async function getReports(month = '', ngoId = '') {
   try {
@@ -23,6 +24,7 @@ export async function getReports(month = '', ngoId = '') {
     
     // For NGO users, restrict to their own reports
     const currentUser = await getCurrentUser();
+    if (!canUseReports(currentUser)) return { success: false, message: 'Not authorized' };
     if (currentUser.role === 'ngo') {
       filter.ngoId = currentUser.ngoId;
     }
@@ -59,14 +61,16 @@ export async function getReportById(id) {
     
     await connectDB();
     
+    // Check permissions
+    const currentUser = await getCurrentUser();
+    if (!canUseReports(currentUser)) return { success: false, message: 'Not authorized' };
+
     const report = await Report.findById(id);
     
     if (!report) {
       return { success: false, message: 'Report not found' };
     }
     
-    // Check permissions
-    const currentUser = await getCurrentUser();
     if (currentUser.role === 'ngo' && report.ngoId !== currentUser.ngoId) {
       return { success: false, message: 'Not authorized to access this report' };
     }
@@ -103,6 +107,7 @@ export async function submitReport(formData) {
     
     const user = await getCurrentUser();
     console.log('User in submitReport:', user); // Debugging log
+    if (!canUseReports(user)) return { success: false, message: 'Not authorized' };
     
     const ngoId = formData.get('ngoId');
     const month = formData.get('month');

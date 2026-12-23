@@ -3,6 +3,7 @@
 import connectDB from '@/lib/db';
 import User from '@/models/User';
 import { getCurrentUser } from '@/lib/auth';
+import { picturesFor } from '@/lib/pictures';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/session';
 
@@ -83,12 +84,14 @@ export async function getAllNGODocuments() {
 
     const ngos = await User.find({ role: 'ngo' })
       .select('name ngoId username mobile documents').lean();
+    const logoOf = await picturesFor(ngos.map((n) => ({ _id: n._id, role: 'ngo' })));
 
     return {
       success: true,
       ngos: ngos.map(ngo => ({
         _id: ngo._id.toString(),
         name: ngo.name,
+        logoUrl: logoOf(ngo._id),
         ngoId: ngo.ngoId,
         username: ngo.username,
         mobile: ngo.mobile || '',
