@@ -103,7 +103,7 @@ export default function CreateEventForm({ companyChoices = [], doneHref = '/even
         <CardHeader>
           <CardTitle>Event Details</CardTitle>
           <CardDescription>
-            Fill in the event information. Google Form link is required for registration.
+            Fill in the event information.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
