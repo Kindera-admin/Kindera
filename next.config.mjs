@@ -4,7 +4,7 @@ const nextConfig = {
     return [
       {
         source: '/webmail',
-        destination: 'https://sg2plzcpnl509334.prod.sin2.secureserver.net:2096',
+        destination: 'https://sg2plzcpnl509281.prod.sin2.secureserver.net:2096',
         permanent: false,
       },
     ];
